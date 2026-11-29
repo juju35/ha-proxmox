@@ -90,6 +90,7 @@
   "c_no_node": "Nije pronađen nijedan Proxmox VE čvor.",
   "c_no_guest": "Izaberite virtuelnu mašinu ili kontejner u podešavanjima kartice.",
   "c_guest_missing": "Nije pronađeno u Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} postoji na {servers}: upišite {example} ili podesite node da izaberete mašinu",
   "c_more": "Još: {n}",
   "c_nodes": "Čvorovi: {n}",
   "c_running": "Pokrenuto: {running}/{n}",

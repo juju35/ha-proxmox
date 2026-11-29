@@ -90,6 +90,7 @@
   "c_no_node": "Вузлів Proxmox VE не знайдено.",
   "c_no_guest": "Виберіть віртуальну машину або контейнер у налаштуваннях картки.",
   "c_guest_missing": "Не знайдено в Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} є на {servers}: вкажіть {example} або задайте node, щоб вибрати машину",
   "c_more": "Ще: {n}",
   "c_nodes": "Вузли: {n}",
   "c_running": "Запущено: {running}/{n}",

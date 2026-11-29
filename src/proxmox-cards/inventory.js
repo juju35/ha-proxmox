@@ -70,6 +70,36 @@ export const findNode = (nodes, wanted) => {
   return nodes.find((n) => n.name.toLowerCase() === w || n.key.toLowerCase() === w || n.key.toLowerCase() === `node/${w}` || n.id === wanted);
 };
 
+/** The server a machine runs on: its node's name, else the title of its Proxmox entry. */
+export const guestServer = (inv, g) => (inv?.node || []).find((n) => n.id === g.node)?.name || (inv?.entries || []).find((e) => e.entry_id === g.entry_id)?.title || "";
+
+const onServer = (inv, g, wanted) => {
+  const node = (inv?.node || []).find((n) => n.id === g.node);
+  if (node && findNode([node], wanted)) return true;
+  const entry = (inv?.entries || []).find((e) => e.entry_id === g.entry_id);
+  return !!entry && (entry.entry_id === wanted || String(entry.title).toLowerCase() === String(wanted).toLowerCase());
+};
+
+/**
+ * The machines a card's `guest` stands for: a VMID or a name, on `node` when it is set, or `server/VMID`
+ * (`server/name`), the server being a node's name or a Proxmox VE entry's title or id. Two servers that are not a
+ * cluster both number their machines from 100, so a VMID alone can match one machine on each (juju35/ha-proxmox#40).
+ */
+export const matchGuests = (inv, wanted, node) => {
+  let key = String(wanted);
+  let server = node ? String(node) : "";
+  const slash = key.lastIndexOf("/");
+  if (slash > 0) {
+    server = key.slice(0, slash);
+    key = key.slice(slash + 1);
+  }
+  const k = key.toLowerCase();
+  return [...(inv?.vm || []), ...(inv?.container || [])].filter((g) => (g.key === key || g.name.toLowerCase() === k) && (!server || onServer(inv, g, server)));
+};
+
+/** The distinct servers of some machines (Proxmox VE and Proxmox Extended Sensors list the same machine twice). */
+export const serversOf = (inv, guests) => [...new Set(guests.map((g) => guestServer(inv, g)))];
+
 // The thresholds of the gauges (orange, then red), those of System Hub's System Monitor card
 export const GAUGE_LEVELS = { cpu: [70, 90], ram: [70, 90], disk: [80, 90] };
 export const gaugeLevel = (metric, pct) => {

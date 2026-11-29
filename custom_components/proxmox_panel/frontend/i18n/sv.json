@@ -90,6 +90,7 @@
   "c_no_node": "Ingen Proxmox VE-nod hittades.",
   "c_no_guest": "Välj en virtuell maskin eller en container i kortets inställningar.",
   "c_guest_missing": "Hittades inte i Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} finns på {servers}: skriv {example} eller ange node för att välja maskinen",
   "c_more": "Fler: {n}",
   "c_nodes": "Noder: {n}",
   "c_running": "Körs: {running}/{n}",

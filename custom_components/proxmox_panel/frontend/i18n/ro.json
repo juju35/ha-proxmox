@@ -90,6 +90,7 @@
   "c_no_node": "Niciun nod Proxmox VE găsit.",
   "c_no_guest": "Alege o mașină virtuală sau un container în setările cardului.",
   "c_guest_missing": "Negăsit în Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} există pe {servers}: scrieți {example} sau setați node pentru a alege mașina",
   "c_more": "Altele: {n}",
   "c_nodes": "Noduri: {n}",
   "c_running": "Pornite: {running}/{n}",

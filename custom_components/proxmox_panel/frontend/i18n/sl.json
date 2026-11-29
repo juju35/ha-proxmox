@@ -90,6 +90,7 @@
   "c_no_node": "Ni najdenega vozlišča Proxmox VE.",
   "c_no_guest": "V nastavitvah kartice izberite navidezni računalnik ali vsebnik.",
   "c_guest_missing": "Ni najdeno v Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} obstaja na {servers}: vpišite {example} ali nastavite node za izbiro naprave",
   "c_more": "Več: {n}",
   "c_nodes": "Vozlišča: {n}",
   "c_running": "Delujoči: {running}/{n}",

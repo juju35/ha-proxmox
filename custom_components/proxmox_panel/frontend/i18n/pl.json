@@ -90,6 +90,7 @@
   "c_no_node": "Nie znaleziono węzła Proxmox VE.",
   "c_no_guest": "Wybierz maszynę wirtualną lub kontener w ustawieniach karty.",
   "c_guest_missing": "Nie znaleziono w Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} istnieje na {servers}: wpisz {example} lub ustaw node, aby wybrać maszynę",
   "c_more": "Więcej: {n}",
   "c_nodes": "Węzły: {n}",
   "c_running": "Uruchomione: {running}/{n}",

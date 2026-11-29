@@ -149,7 +149,8 @@ guest: 102          # a VMID; guests: [100, 202] stacks several machines
 
 | Option | Default | Description |
 |---|---|---|
-| `guest` / `guests` | — | The machine (its VMID, or its name), or a list of them |
+| `guest` / `guests` | — | The machine (its VMID, or its name), or a list of them; `server/VMID` (e.g. `pve2/100`) picks the machine of one server, the server being a node's name or a Proxmox VE entry's title |
+| `node` | — | The server of the machines given by VMID or name: a node's name, or a Proxmox VE entry's title (for several servers that are not a cluster, whose VMIDs both start at 100) |
 | `show_network` | `true` | Download and upload of the machine |
 | `show_history` | `true` | `false`: the CPU and RAM gauges without their 24-hour curves (no history is fetched) |
 | `show_actions` | `true` | The buttons that fit its status (administrators only) |
@@ -159,6 +160,8 @@ guest: 102          # a VMID; guests: [100, 202] stacks several machines
 | `illustration` | `true` | The banner with the rack: green while running, grey when stopped, amber when suspended, red when unavailable; `false` for the classic header |
 | `illustration_theme` | `auto` | Day or night picture of the banner (`auto` follows the Home Assistant theme: night with a dark theme, day with a light theme) |
 | `language` | Home Assistant's | One of the 22 languages below |
+
+With several Proxmox VE servers numbering their machines from 100, a VMID can match a machine on each: the card then shows the first one with a warning, and the visual editor stores `server/VMID` for those machines.
 
 A running machine shows its CPU, RAM and disk gauges (24-hour curves behind CPU and RAM); a stopped one its CPUs, RAM and disk size.
 

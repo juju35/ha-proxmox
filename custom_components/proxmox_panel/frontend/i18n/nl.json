@@ -90,6 +90,7 @@
   "c_no_node": "Geen Proxmox VE-node gevonden.",
   "c_no_guest": "Kies een virtuele machine of container in de instellingen van de kaart.",
   "c_guest_missing": "Niet gevonden in Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} bestaat op {servers}: schrijf {example} of stel node in om de machine te kiezen",
   "c_more": "Meer: {n}",
   "c_nodes": "Nodes: {n}",
   "c_running": "Actief: {running}/{n}",

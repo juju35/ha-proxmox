@@ -90,6 +90,7 @@
   "c_no_node": "Δεν βρέθηκε κόμβος Proxmox VE.",
   "c_no_guest": "Επιλέξτε μια εικονική μηχανή ή ένα κοντέινερ στις ρυθμίσεις της κάρτας.",
   "c_guest_missing": "Δεν βρέθηκε στο Proxmox VE: {guest}",
+  "c_guest_ambiguous": "Το {guest} υπάρχει σε {servers}: γράψτε {example} ή ορίστε node για να επιλέξετε το μηχάνημα",
   "c_more": "Περισσότερα: {n}",
   "c_nodes": "Κόμβοι: {n}",
   "c_running": "Σε λειτουργία: {running}/{n}",

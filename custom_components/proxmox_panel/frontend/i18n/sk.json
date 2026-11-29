@@ -90,6 +90,7 @@
   "c_no_node": "Nenašiel sa žiadny uzol Proxmox VE.",
   "c_no_guest": "Vyberte virtuálny počítač alebo kontajner v nastaveniach karty.",
   "c_guest_missing": "Nenájdené v Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} existuje na {servers}: zadajte {example} alebo nastavte node na výber stroja",
   "c_more": "Ďalšie: {n}",
   "c_nodes": "Uzly: {n}",
   "c_running": "Spustené: {running}/{n}",

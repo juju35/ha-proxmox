@@ -90,6 +90,7 @@
   "c_no_node": "Nenhum nó Proxmox VE encontrado.",
   "c_no_guest": "Escolha uma máquina virtual ou um contentor nas definições do cartão.",
   "c_guest_missing": "Não encontrado no Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} existe em {servers}: escreva {example} ou defina node para escolher a máquina",
   "c_more": "Mais: {n}",
   "c_nodes": "Nós: {n}",
   "c_running": "Em execução: {running}/{n}",

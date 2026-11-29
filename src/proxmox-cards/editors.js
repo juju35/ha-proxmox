@@ -1,6 +1,6 @@
 // ── Editors ──
 import { LANGUAGE_NAMES, PROXMOX_CARDS_VERSION } from "./constants.js";
-import { inventory, loadInventory } from "./inventory.js";
+import { guestServer, inventory, loadInventory } from "./inventory.js";
 import { PROXMOX_PANEL_LANGS, proxmoxLang, proxmoxLoadStrings, proxmoxT } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 export class ProxmoxEditorBase extends HTMLElement {
@@ -155,13 +155,30 @@ export class ProxmoxGuestCardEditor extends ProxmoxEditorBase {
   }
 
   _fields() {
-    const guests = [...(inventory?.data?.vm || []), ...(inventory?.data?.container || [])].sort((a, b) => Number(a.key) - Number(b.key));
     return [
       {
         name: "guests",
-        selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: guests.map((g) => ({ value: g.key, label: `${g.key} · ${g.name}` })) } },
+        selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: ProxmoxGuestCardEditor.options(inventory?.data) } },
       },
     ];
+  }
+
+  /**
+   * One option per machine: its VMID, or `server/VMID` when the VMID is used on several servers, so that the card
+   * keeps the machine picked (juju35/ha-proxmox#40).
+   */
+  static options(inv) {
+    const guests = [...(inv?.vm || []), ...(inv?.container || [])].sort((a, b) => Number(a.key) - Number(b.key));
+    const servers = new Map();
+    for (const g of guests) servers.set(g.key, new Set([...(servers.get(g.key) || []), guestServer(inv, g)]));
+    const options = new Map();
+    for (const g of guests) {
+      const server = guestServer(inv, g);
+      const shared = servers.get(g.key).size > 1;
+      const value = shared ? `${server}/${g.key}` : g.key;
+      if (!options.has(value)) options.set(value, { value, label: shared ? `${g.key} · ${g.name} · ${server}` : `${g.key} · ${g.name}` });
+    }
+    return [...options.values()];
   }
 
   // `guest: 102` for one machine, `guests: [100, 202]` for several; the editor shows both as one list.

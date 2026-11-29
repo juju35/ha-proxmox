@@ -55,6 +55,7 @@ export class ProxmoxBaseCard extends HTMLElement {
     .note { font-size:13px; color:var(--secondary-text-color); }
     .note.bad { color:color-mix(in srgb, var(--tone-bad) 50%, var(--primary-text-color)); }
     .note.good { color:color-mix(in srgb, var(--tone-good) 50%, var(--primary-text-color)); }
+    .note.warn { color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)); }
     .sec { font-size:12px; color:var(--secondary-text-color); display:flex; justify-content:space-between; gap:8px; margin-top:2px; }
     button.sec { all:unset; box-sizing:border-box; display:flex; align-items:center; gap:6px; width:100%; cursor:pointer; padding:2px 0; margin-top:2px;
                  font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:.04em; color:var(--secondary-text-color); }

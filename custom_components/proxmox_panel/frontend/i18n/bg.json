@@ -90,6 +90,7 @@
   "c_no_node": "Не е намерен възел на Proxmox VE.",
   "c_no_guest": "Изберете виртуална машина или контейнер в настройките на картата.",
   "c_guest_missing": "Не е намерено в Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} съществува на {servers}: напишете {example} или задайте node, за да изберете машината",
   "c_more": "Още: {n}",
   "c_nodes": "Възли: {n}",
   "c_running": "Работещи: {running}/{n}",

@@ -216,6 +216,50 @@ test("the guest editor writes guest for one machine and guests for several", () 
   assert.deepEqual(e._clean({ show_network: true, show_title: false }), { show_title: false });
 });
 
+// Two Proxmox VE servers that are not a cluster, each numbering its machines from 100 (juju35/ha-proxmox#40)
+const twoServers = () => {
+  const data = JSON.parse(JSON.stringify(inv));
+  const vm = data.vm.find((g) => g.key === "100");
+  data.entries.push({ entry_id: "e9", title: "proxmox2", state: "loaded", loaded: true });
+  data.node.push({ ...data.node[0], id: "dev_pve2", name: "pve2", entry_id: "e9", key: "node/pve2" });
+  data.vm.push({ ...vm, id: "dev_pve2_100", name: "vm2", entry_id: "e9", node: "dev_pve2" }, { ...vm, id: "dev_pve2_100s", name: "vm2", entry_id: "e9", node: "dev_pve2", source: "sensors" });
+  return { data, vm };
+};
+const hassWith = (data) => ({ ...hass(), callWS: async (msg) => (msg.type === "proxmox_panel/cards" ? data : {}) });
+
+test("guest cards pick the server of a VMID used on two servers: node, server/VMID, a warning otherwise", async () => {
+  const { data, vm } = twoServers();
+  const h = hassWith(data);
+  const ambiguous = (await make(cards.ProxmoxGuestMiniCard, { guest: 100 }, h))._card();
+  assert.match(ambiguous, new RegExp(`class="n"[^>]*>${vm.name}<`));
+  assert.match(ambiguous, /class="note warn">100 exists on pve1, pve2: write pve1\/100 or set node/);
+  for (const config of [{ guest: 100, node: "pve2" }, { guest: "pve2/100" }, { guest: "proxmox2/100" }, { guest: "e9/100" }, { guests: ["PVE2/100"] }]) {
+    const html = (await make(cards.ProxmoxGuestCard, config, h))._card();
+    assert.match(html, /class="n">vm2</, JSON.stringify(config));
+    assert.doesNotMatch(html, /note warn/, JSON.stringify(config));
+  }
+  assert.match((await make(cards.ProxmoxGuestCard, { guest: "pve1/100" }, h))._card(), new RegExp(`class="n">${vm.name}<`));
+  assert.match((await make(cards.ProxmoxGuestCard, { guest: "pve9/100" }, h))._card(), /Not found in Proxmox VE: pve9\/100/);
+  // The same machine listed by Proxmox VE and Proxmox Extended Sensors is one server: no warning
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100, node: "pve2" }, h))._card(), /note warn/);
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 102 }, h))._card(), /note warn/);
+});
+
+test("the guest editor stores server/VMID for a VMID used on two servers", () => {
+  const { data, vm } = twoServers();
+  const options = customElements.get("proxmox-guest-card-editor").options(data);
+  assert.deepEqual(
+    options.filter((o) => o.value.endsWith("100")),
+    [
+      { value: "pve1/100", label: `100 · ${vm.name} · pve1` },
+      { value: "pve2/100", label: "100 · vm2 · pve2" },
+    ],
+  );
+  assert.ok(options.some((o) => o.value === "102" && o.label.startsWith("102 · ")));
+  const e = new (customElements.get("proxmox-guest-card-editor"))();
+  assert.deepEqual(e._clean(e._fromForm({ guests: ["pve2/100"] })), { guest: "pve2/100" });
+});
+
 test("the mini card editor offers the node card options its zoomed view uses, plus zoom", async () => {
   await make(cards.ProxmoxCard, {});
   const names = (tag) => {

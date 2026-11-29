@@ -1,5 +1,5 @@
 // ── Machine card ──
-import { inventory } from "./inventory.js";
+import { inventory, matchGuests, serversOf } from "./inventory.js";
 import { guestScene } from "./illustrated-header.js";
 import { ProxmoxBaseCard } from "./base-card.js";
 import { Zoomable } from "./zoom-mini-cards.js";
@@ -25,8 +25,20 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
   }
 
   _guests() {
-    const all = [...this._items("vm"), ...this._items("container")];
-    return this._wanted().map((key) => ({ key, item: all.find((g) => g.key === key || g.name.toLowerCase() === key.toLowerCase()) }));
+    const inv = this._inv();
+    return this._wanted().map((key) => {
+      const found = matchGuests(inv, key, this._config.node);
+      const servers = serversOf(inv, found);
+      return { key, item: found[0], servers: servers.length > 1 ? servers : null };
+    });
+  }
+
+  /** A warning for each machine found on several servers: the card shows the first one. */
+  _ambiguous(guests) {
+    return guests
+      .filter((g) => g.servers)
+      .map(({ key, servers }) => `<div class="note warn">${esc(this._t("c_guest_ambiguous", { guest: key, servers: servers.join(", "), example: `${servers[0]}/${key}` }))}</div>`)
+      .join("");
   }
 
   _historyIds() {
@@ -42,10 +54,10 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
     const blocks = guests.map(({ key, item }) =>
       item ? `<div class="block">${this._guestHtml(item)}</div>` : `<div class="note bad">${esc(this._t("c_guest_missing", { guest: key }))}</div>`,
     );
-    if (!this._illustrated()) return `${this._notes()}${blocks.join("")}`;
+    if (!this._illustrated()) return `${this._notes()}${this._ambiguous(guests)}${blocks.join("")}`;
     // Illustrated: one machine in the banner; several under a banner summing them up, each keeping its own header
-    if (guests.length === 1 && guests[0].item) return `${this._guestBanner(guests[0].item)}${this._notes()}<div class="block">${this._guestHtml(guests[0].item, true)}</div>`;
-    return `${this._guestsBanner(guests)}${this._notes()}${blocks.join("")}`;
+    if (guests.length === 1 && guests[0].item) return `${this._guestBanner(guests[0].item)}${this._notes()}${this._ambiguous(guests)}<div class="block">${this._guestHtml(guests[0].item, true)}</div>`;
+    return `${this._guestsBanner(guests)}${this._notes()}${this._ambiguous(guests)}${blocks.join("")}`;
   }
 
   _guestBanner(g, aside = "") {
@@ -143,7 +155,7 @@ export class ProxmoxGuestMiniCard extends Zoomable(ProxmoxGuestCard) {
       const status = proxmoxStatus(this._hass, g);
       const quick = status === "running" ? "" : this._quick(g).map((a) => this._button(g, a)).join("");
       const body = status === "running" ? this._miniBars({ ...g.entities, disk: null, max_disk: null }) : quick ? `<div class="acts">${quick}</div>` : "";
-      return `${this._guestBanner(g)}${this._notes()}${body}`;
+      return `${this._guestBanner(g)}${this._notes()}${this._ambiguous(guests)}${body}`;
     }
     const rows = guests.map(({ key, item: g }, i) => {
       if (!g) return `<div class="note bad">${esc(this._t("c_guest_missing", { guest: key }))}</div>`;
@@ -157,6 +169,6 @@ export class ProxmoxGuestMiniCard extends Zoomable(ProxmoxGuestCard) {
           ${quick}</div>`;
     });
     const banner = illustrated ? this._guestsBanner(guests) : "";
-    return `${banner}${this._notes()}<div class="block" style="gap:10px">${rows.join("")}</div>`;
+    return `${banner}${this._notes()}${this._ambiguous(guests)}<div class="block" style="gap:10px">${rows.join("")}</div>`;
   }
 }

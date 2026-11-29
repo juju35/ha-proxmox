@@ -90,6 +90,7 @@
   "c_no_node": "Nav atrasts neviens Proxmox VE mezgls.",
   "c_no_guest": "Kartes iestatījumos izvēlieties virtuālo mašīnu vai konteineru.",
   "c_guest_missing": "Nav atrasts Proxmox VE: {guest}",
+  "c_guest_ambiguous": "{guest} ir uz {servers}: ierakstiet {example} vai iestatiet node, lai izvēlētos mašīnu",
   "c_more": "Vēl: {n}",
   "c_nodes": "Mezgli: {n}",
   "c_running": "Darbojas: {running}/{n}",

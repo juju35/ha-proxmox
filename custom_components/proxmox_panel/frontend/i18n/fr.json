@@ -90,6 +90,7 @@
   "c_no_node": "Aucun nœud Proxmox VE trouvé.",
   "c_no_guest": "Choisissez une machine virtuelle ou un conteneur dans les réglages de la carte.",
   "c_guest_missing": "Introuvable dans Proxmox VE : {guest}",
+  "c_guest_ambiguous": "{guest} existe sur {servers} : écrivez {example} ou réglez node pour choisir la machine",
   "c_more": "Autres : {n}",
   "c_nodes": "Nœuds : {n}",
   "c_running": "En marche : {running}/{n}",

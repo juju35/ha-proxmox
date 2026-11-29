@@ -90,6 +90,7 @@
   "c_no_node": "Nem található Proxmox VE csomópont.",
   "c_no_guest": "Válassz virtuális gépet vagy konténert a kártya beállításaiban.",
   "c_guest_missing": "Nem található a Proxmox VE-ben: {guest}",
+  "c_guest_ambiguous": "{guest} több szerveren is létezik ({servers}): írja be: {example}, vagy állítsa be a node értéket a gép kiválasztásához",
   "c_more": "Továbbiak: {n}",
   "c_nodes": "Csomópontok: {n}",
   "c_running": "Fut: {running}/{n}",

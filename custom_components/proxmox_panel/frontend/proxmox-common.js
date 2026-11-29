@@ -129,6 +129,7 @@ export const PROXMOX_PANEL_EN = {
   c_no_node: "No Proxmox VE node found.",
   c_no_guest: "Choose a virtual machine or a container in the card's settings.",
   c_guest_missing: "Not found in Proxmox VE: {guest}",
+  c_guest_ambiguous: "{guest} exists on {servers}: write {example} or set node to pick the machine",
   c_more: "More: {n}",
   c_nodes: "Nodes: {n}",
   c_running: "Running: {running}/{n}",

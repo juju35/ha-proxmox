@@ -90,6 +90,7 @@
   "c_no_node": "Kein Proxmox-VE-Knoten gefunden.",
   "c_no_guest": "Wähle in den Karteneinstellungen eine virtuelle Maschine oder einen Container.",
   "c_guest_missing": "In Proxmox VE nicht gefunden: {guest}",
+  "c_guest_ambiguous": "{guest} gibt es auf {servers}: {example} schreiben oder node setzen, um die Maschine zu wählen",
   "c_more": "Weitere: {n}",
   "c_nodes": "Knoten: {n}",
   "c_running": "Laufend: {running}/{n}",
