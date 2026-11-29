@@ -70,9 +70,6 @@ export const findNode = (nodes, wanted) => {
   return nodes.find((n) => n.name.toLowerCase() === w || n.key.toLowerCase() === w || n.key.toLowerCase() === `node/${w}` || n.id === wanted);
 };
 
-/** The server a machine runs on: its node's name, else the title of its Proxmox entry. */
-export const guestServer = (inv, g) => (inv?.node || []).find((n) => n.id === g.node)?.name || (inv?.entries || []).find((e) => e.entry_id === g.entry_id)?.title || "";
-
 const onServer = (inv, g, wanted) => {
   const node = (inv?.node || []).find((n) => n.id === g.node);
   if (node && findNode([node], wanted)) return true;
@@ -97,8 +94,30 @@ export const matchGuests = (inv, wanted, node) => {
   return [...(inv?.vm || []), ...(inv?.container || [])].filter((g) => (g.key === key || g.name.toLowerCase() === k) && (!server || onServer(inv, g, server)));
 };
 
-/** The distinct servers of some machines (Proxmox VE and Proxmox Extended Sensors list the same machine twice). */
-export const serversOf = (inv, guests) => [...new Set(guests.map((g) => guestServer(inv, g)))];
+/**
+ * The servers among machines matching one VMID or name, each with a label that tells it apart: its node's name, else
+ * its Proxmox VE entry's title, else the entry's id (two servers left on the default host name are both `pve`). A
+ * server is an entry of one source: Proxmox VE and Proxmox Extended Sensors list the same machines under two entries,
+ * so the source with the most entries counts. Empty when they all run on one server.
+ */
+export const serversOf = (inv, guests) => {
+  const bySource = new Map();
+  for (const g of guests) {
+    const source = g.source || "proxmoxve";
+    if (!bySource.has(source)) bySource.set(source, new Map());
+    const entries = bySource.get(source);
+    if (!entries.has(g.entry_id)) entries.set(g.entry_id, g);
+  }
+  const list = [...([...bySource.values()].sort((x, y) => y.size - x.size)[0]?.values() || [])];
+  if (list.length < 2) return [];
+  const entry = (g) => (inv?.entries || []).find((e) => e.entry_id === g.entry_id);
+  const ways = [(g) => (inv?.node || []).find((n) => n.id === g.node)?.name, (g) => entry(g)?.title, (g) => g.entry_id];
+  for (const way of ways) {
+    const labels = list.map((g) => way(g) || "");
+    if (labels.every(Boolean) && new Set(labels.map((l) => String(l).toLowerCase())).size === labels.length) return list.map((g, i) => ({ guest: g, label: String(labels[i]) }));
+  }
+  return list.map((g) => ({ guest: g, label: g.entry_id }));
+};
 
 // The thresholds of the gauges (orange, then red), those of System Hub's System Monitor card
 export const GAUGE_LEVELS = { cpu: [70, 90], ram: [70, 90], disk: [80, 90] };

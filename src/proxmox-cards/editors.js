@@ -1,6 +1,6 @@
 // ── Editors ──
 import { LANGUAGE_NAMES, PROXMOX_CARDS_VERSION } from "./constants.js";
-import { guestServer, inventory, loadInventory } from "./inventory.js";
+import { inventory, loadInventory, serversOf } from "./inventory.js";
 import { PROXMOX_PANEL_LANGS, proxmoxLang, proxmoxLoadStrings, proxmoxT } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 export class ProxmoxEditorBase extends HTMLElement {
@@ -169,16 +169,13 @@ export class ProxmoxGuestCardEditor extends ProxmoxEditorBase {
    */
   static options(inv) {
     const guests = [...(inv?.vm || []), ...(inv?.container || [])].sort((a, b) => Number(a.key) - Number(b.key));
-    const servers = new Map();
-    for (const g of guests) servers.set(g.key, new Set([...(servers.get(g.key) || []), guestServer(inv, g)]));
-    const options = new Map();
-    for (const g of guests) {
-      const server = guestServer(inv, g);
-      const shared = servers.get(g.key).size > 1;
-      const value = shared ? `${server}/${g.key}` : g.key;
-      if (!options.has(value)) options.set(value, { value, label: shared ? `${g.key} · ${g.name} · ${server}` : `${g.key} · ${g.name}` });
-    }
-    return [...options.values()];
+    const byKey = new Map();
+    for (const g of guests) byKey.set(g.key, [...(byKey.get(g.key) || []), g]);
+    return [...byKey].flatMap(([key, same]) => {
+      const servers = serversOf(inv, same);
+      if (!servers.length) return [{ value: key, label: `${key} · ${same[0].name}` }];
+      return servers.map(({ guest, label }) => ({ value: `${label}/${key}`, label: `${key} · ${guest.name} · ${label}` }));
+    });
   }
 
   // `guest: 102` for one machine, `guests: [100, 202]` for several; the editor shows both as one list.

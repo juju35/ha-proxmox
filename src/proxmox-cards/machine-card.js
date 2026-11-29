@@ -29,7 +29,7 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
     return this._wanted().map((key) => {
       const found = matchGuests(inv, key, this._config.node);
       const servers = serversOf(inv, found);
-      return { key, item: found[0], servers: servers.length > 1 ? servers : null };
+      return { key, item: found[0], servers: servers.length ? servers.map((x) => x.label) : null };
     });
   }
 

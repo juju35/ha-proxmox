@@ -245,6 +245,26 @@ test("guest cards pick the server of a VMID used on two servers: node, server/VM
   assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 102 }, h))._card(), /note warn/);
 });
 
+test("two servers on the default host name are told apart by their entry; one server seen by two integrations is one", async () => {
+  const { data, vm } = twoServers();
+  data.entries[0].title = "proxmox1";
+  for (const n of data.node) n.name = "pve";
+  const h = hassWith(data);
+  assert.match((await make(cards.ProxmoxGuestCard, { guest: 100 }, h))._card(), /100 exists on proxmox1, proxmox2: write proxmox1\/100/);
+  assert.match((await make(cards.ProxmoxGuestCard, { guest: "proxmox2/100" }, h))._card(), /class="n">vm2</);
+  assert.deepEqual(
+    customElements.get("proxmox-guest-card-editor").options(data).filter((o) => o.value.endsWith("/100")).map((o) => o.value),
+    ["proxmox1/100", "proxmox2/100"],
+  );
+  // One server, its node named "Node pve" by the custom Proxmox VE and "pve" by Proxmox Extended Sensors
+  const one = JSON.parse(JSON.stringify(inv));
+  one.entries.push({ entry_id: "e2", title: "Proxmox Extended Sensors", state: "loaded", loaded: true, source: "sensors" });
+  one.node.push({ ...one.node[0], id: "dev_s_pve", name: "Node pve", entry_id: "e2", key: "pve", source: "sensors" });
+  one.vm.push({ ...vm, id: "dev_s_100", entry_id: "e2", node: "dev_s_pve", source: "sensors" });
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100 }, hassWith(one)))._card(), /note warn/);
+  assert.ok(customElements.get("proxmox-guest-card-editor").options(one).some((o) => o.value === "100"));
+});
+
 test("the guest editor stores server/VMID for a VMID used on two servers", () => {
   const { data, vm } = twoServers();
   const options = customElements.get("proxmox-guest-card-editor").options(data);
