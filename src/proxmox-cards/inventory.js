@@ -70,7 +70,8 @@ export const findNode = (nodes, wanted) => {
   return nodes.find((n) => n.name.toLowerCase() === w || n.key.toLowerCase() === w || n.key.toLowerCase() === `node/${w}` || n.id === wanted);
 };
 
-const onServer = (inv, g, wanted) => {
+/** Whether a machine runs on a server: a node (name, Proxmox id or device id), or a Proxmox VE entry (title or id). */
+export const onServer = (inv, g, wanted) => {
   const node = (inv?.node || []).find((n) => n.id === g.node);
   if (node && findNode([node], wanted)) return true;
   const entry = (inv?.entries || []).find((e) => e.entry_id === g.entry_id);

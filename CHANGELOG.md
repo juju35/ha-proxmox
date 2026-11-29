@@ -3,7 +3,7 @@
 ## 1.8.0 - 2026-11-29
 
 ### Features
-- Guest cards: pick the server of a machine when several Proxmox VE servers use the same VMID — a `node` option and the `server/VMID` form (`pve2/100`, the server being a node's name or a Proxmox VE entry's title); the visual editor stores `server/VMID` for a VMID found on several servers, and a card given an ambiguous VMID warns which servers have it (#40)
+- Guest cards: pick the server of a machine when several Proxmox VE servers use the same VMID — a `node` option and the `server/VMID` form (`pve2/100`, the server being a node's name or a Proxmox VE entry's title); servers are told apart by their Proxmox VE entry (node name, else entry title), so two servers both named `pve` work; the visual editor offers `node` with several servers and stores `server/VMID` for a VMID found on several servers; a card given an ambiguous VMID shows which servers have it instead of picking one (#40)
 
 ## 1.7.2 - 2026-11-27
 

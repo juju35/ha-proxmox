@@ -29,16 +29,15 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
     return this._wanted().map((key) => {
       const found = matchGuests(inv, key, this._config.node);
       const servers = serversOf(inv, found);
-      return { key, item: found[0], servers: servers.length ? servers.map((x) => x.label) : null };
+      // Found on several servers: no machine shown rather than one picked at random, until the server is set
+      return servers.length ? { key, item: null, servers: servers.map((x) => x.label) } : { key, item: found[0], servers: null };
     });
   }
 
-  /** A warning for each machine found on several servers: the card shows the first one. */
-  _ambiguous(guests) {
-    return guests
-      .filter((g) => g.servers)
-      .map(({ key, servers }) => `<div class="note warn">${esc(this._t("c_guest_ambiguous", { guest: key, servers: servers.join(", "), example: `${servers[0]}/${key}` }))}</div>`)
-      .join("");
+  /** Why a machine is not shown: not found, or found on several servers. */
+  _missing({ key, servers }) {
+    const text = servers ? this._t("c_guest_ambiguous", { guest: key, servers: servers.join(", "), example: `${servers[0]}/${key}` }) : this._t("c_guest_missing", { guest: key });
+    return `<div class="note bad">${esc(text)}</div>`;
   }
 
   _historyIds() {
@@ -51,13 +50,11 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
   _render() {
     const guests = this._guests();
     if (!guests.length) return `<div class="note">${esc(this._t("c_no_guest"))}</div>`;
-    const blocks = guests.map(({ key, item }) =>
-      item ? `<div class="block">${this._guestHtml(item)}</div>` : `<div class="note bad">${esc(this._t("c_guest_missing", { guest: key }))}</div>`,
-    );
-    if (!this._illustrated()) return `${this._notes()}${this._ambiguous(guests)}${blocks.join("")}`;
+    const blocks = guests.map((g) => (g.item ? `<div class="block">${this._guestHtml(g.item)}</div>` : this._missing(g)));
+    if (!this._illustrated()) return `${this._notes()}${blocks.join("")}`;
     // Illustrated: one machine in the banner; several under a banner summing them up, each keeping its own header
-    if (guests.length === 1 && guests[0].item) return `${this._guestBanner(guests[0].item)}${this._notes()}${this._ambiguous(guests)}<div class="block">${this._guestHtml(guests[0].item, true)}</div>`;
-    return `${this._guestsBanner(guests)}${this._notes()}${this._ambiguous(guests)}${blocks.join("")}`;
+    if (guests.length === 1 && guests[0].item) return `${this._guestBanner(guests[0].item)}${this._notes()}<div class="block">${this._guestHtml(guests[0].item, true)}</div>`;
+    return `${this._guestsBanner(guests)}${this._notes()}${blocks.join("")}`;
   }
 
   _guestBanner(g, aside = "") {
@@ -155,10 +152,11 @@ export class ProxmoxGuestMiniCard extends Zoomable(ProxmoxGuestCard) {
       const status = proxmoxStatus(this._hass, g);
       const quick = status === "running" ? "" : this._quick(g).map((a) => this._button(g, a)).join("");
       const body = status === "running" ? this._miniBars({ ...g.entities, disk: null, max_disk: null }) : quick ? `<div class="acts">${quick}</div>` : "";
-      return `${this._guestBanner(g)}${this._notes()}${this._ambiguous(guests)}${body}`;
+      return `${this._guestBanner(g)}${this._notes()}${body}`;
     }
-    const rows = guests.map(({ key, item: g }, i) => {
-      if (!g) return `<div class="note bad">${esc(this._t("c_guest_missing", { guest: key }))}</div>`;
+    const rows = guests.map((wanted, i) => {
+      const g = wanted.item;
+      if (!g) return this._missing(wanted);
       const status = proxmoxStatus(this._hass, g);
       const quick = status === "running" ? "" : this._quick(g).map((a) => this._button(g, a, false)).join("");
       const body = status === "running" ? this._miniBars({ ...g.entities, disk: null, max_disk: null }) : `<span class="s m">${esc(this._subtitle(g, status))}</span>`;
@@ -169,6 +167,6 @@ export class ProxmoxGuestMiniCard extends Zoomable(ProxmoxGuestCard) {
           ${quick}</div>`;
     });
     const banner = illustrated ? this._guestsBanner(guests) : "";
-    return `${banner}${this._notes()}${this._ambiguous(guests)}<div class="block" style="gap:10px">${rows.join("")}</div>`;
+    return `${banner}${this._notes()}<div class="block" style="gap:10px">${rows.join("")}</div>`;
   }
 }

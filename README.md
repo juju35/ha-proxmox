@@ -161,7 +161,7 @@ guest: 102          # a VMID; guests: [100, 202] stacks several machines
 | `illustration_theme` | `auto` | Day or night picture of the banner (`auto` follows the Home Assistant theme: night with a dark theme, day with a light theme) |
 | `language` | Home Assistant's | One of the 22 languages below |
 
-With several Proxmox VE servers numbering their machines from 100, a VMID can match a machine on each: the card then shows the first one with a warning, and the visual editor stores `server/VMID` for those machines.
+With several Proxmox VE servers numbering their machines from 100, a VMID can match a machine on each: the card then shows no machine but which servers have it, until `node` or `server/VMID` picks one. The visual editor offers `node` when there are several servers (the machine list then shows that server's only) and stores `server/VMID` for a VMID found on several servers.
 
 A running machine shows its CPU, RAM and disk gauges (24-hour curves behind CPU and RAM); a stopped one its CPUs, RAM and disk size.
 

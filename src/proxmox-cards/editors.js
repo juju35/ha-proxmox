@@ -1,6 +1,6 @@
 // ── Editors ──
 import { LANGUAGE_NAMES, PROXMOX_CARDS_VERSION } from "./constants.js";
-import { inventory, loadInventory, serversOf } from "./inventory.js";
+import { inventory, loadInventory, onServer, serversOf } from "./inventory.js";
 import { PROXMOX_PANEL_LANGS, proxmoxLang, proxmoxLoadStrings, proxmoxT } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 export class ProxmoxEditorBase extends HTMLElement {
@@ -81,7 +81,7 @@ export class ProxmoxEditorBase extends HTMLElement {
       this.appendChild(this._form);
     }
     this._form.hass = this._hass;
-    const key = JSON.stringify([inventory?.data ? 1 : 0, proxmoxLang(this._hass, this._config.language)]);
+    const key = JSON.stringify([inventory?.data ? 1 : 0, proxmoxLang(this._hass, this._config.language), this._config.node ?? ""]);
     if (key !== this._schemaKey) {
       this._schemaKey = key;
       this._form.schema = this._schema();
@@ -155,20 +155,24 @@ export class ProxmoxGuestCardEditor extends ProxmoxEditorBase {
   }
 
   _fields() {
-    return [
-      {
-        name: "guests",
-        selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: ProxmoxGuestCardEditor.options(inventory?.data) } },
-      },
-    ];
+    const inv = inventory?.data;
+    const servers = serversOf(inv, [...(inv?.vm || []), ...(inv?.container || [])]);
+    const guests = {
+      name: "guests",
+      selector: { select: { multiple: true, mode: "dropdown", custom_value: true, options: ProxmoxGuestCardEditor.options(inv, this._config?.node) } },
+    };
+    // The server, offered only with several of them (juju35/ha-proxmox#40)
+    if (!servers.length) return [guests];
+    const node = { name: "node", selector: { select: { mode: "dropdown", options: [{ value: "", label: this._t("all_nodes") }, ...servers.map(({ label }) => ({ value: label, label }))] } } };
+    return [node, guests];
   }
 
   /**
-   * One option per machine: its VMID, or `server/VMID` when the VMID is used on several servers, so that the card
-   * keeps the machine picked (juju35/ha-proxmox#40).
+   * One option per machine (of `node` when it is set): its VMID, or `server/VMID` when the VMID is used on several
+   * servers, so that the card keeps the machine picked (juju35/ha-proxmox#40).
    */
-  static options(inv) {
-    const guests = [...(inv?.vm || []), ...(inv?.container || [])].sort((a, b) => Number(a.key) - Number(b.key));
+  static options(inv, node) {
+    const guests = [...(inv?.vm || []), ...(inv?.container || [])].filter((g) => !node || onServer(inv, g, node)).sort((a, b) => Number(a.key) - Number(b.key));
     const byKey = new Map();
     for (const g of guests) byKey.set(g.key, [...(byKey.get(g.key) || []), g]);
     return [...byKey].flatMap(([key, same]) => {

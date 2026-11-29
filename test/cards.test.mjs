@@ -230,19 +230,25 @@ const hassWith = (data) => ({ ...hass(), callWS: async (msg) => (msg.type === "p
 test("guest cards pick the server of a VMID used on two servers: node, server/VMID, a warning otherwise", async () => {
   const { data, vm } = twoServers();
   const h = hassWith(data);
-  const ambiguous = (await make(cards.ProxmoxGuestMiniCard, { guest: 100 }, h))._card();
-  assert.match(ambiguous, new RegExp(`class="n"[^>]*>${vm.name}<`));
-  assert.match(ambiguous, /class="note warn">100 exists on pve1, pve2: write pve1\/100 or set node/);
+  // A VMID on two servers shows no machine picked at random, but which servers have it
+  for (const Card of [cards.ProxmoxGuestCard, cards.ProxmoxGuestMiniCard]) {
+    const ambiguous = (await make(Card, { guest: 100 }, h))._card();
+    assert.doesNotMatch(ambiguous, new RegExp(`class="n"[^>]*>(${vm.name}|vm2)<`));
+    assert.match(ambiguous, /class="note bad">100 exists on pve1, pve2: write pve1\/100 or set node/);
+  }
+  const mixed = (await make(cards.ProxmoxGuestMiniCard, { guests: [100, 102] }, h))._card();
+  assert.match(mixed, /class="note bad">100 exists on/);
+  assert.doesNotMatch(mixed, /Not found/);
   for (const config of [{ guest: 100, node: "pve2" }, { guest: "pve2/100" }, { guest: "proxmox2/100" }, { guest: "e9/100" }, { guests: ["PVE2/100"] }]) {
     const html = (await make(cards.ProxmoxGuestCard, config, h))._card();
     assert.match(html, /class="n">vm2</, JSON.stringify(config));
-    assert.doesNotMatch(html, /note warn/, JSON.stringify(config));
+    assert.doesNotMatch(html, /exists on/, JSON.stringify(config));
   }
   assert.match((await make(cards.ProxmoxGuestCard, { guest: "pve1/100" }, h))._card(), new RegExp(`class="n">${vm.name}<`));
   assert.match((await make(cards.ProxmoxGuestCard, { guest: "pve9/100" }, h))._card(), /Not found in Proxmox VE: pve9\/100/);
   // The same machine listed by Proxmox VE and Proxmox Extended Sensors is one server: no warning
-  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100, node: "pve2" }, h))._card(), /note warn/);
-  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 102 }, h))._card(), /note warn/);
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100, node: "pve2" }, h))._card(), /exists on/);
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 102 }, h))._card(), /exists on/);
 });
 
 test("two servers on the default host name are told apart by their entry; one server seen by two integrations is one", async () => {
@@ -261,11 +267,11 @@ test("two servers on the default host name are told apart by their entry; one se
   one.entries.push({ entry_id: "e2", title: "Proxmox Extended Sensors", state: "loaded", loaded: true, source: "sensors" });
   one.node.push({ ...one.node[0], id: "dev_s_pve", name: "Node pve", entry_id: "e2", key: "pve", source: "sensors" });
   one.vm.push({ ...vm, id: "dev_s_100", entry_id: "e2", node: "dev_s_pve", source: "sensors" });
-  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100 }, hassWith(one)))._card(), /note warn/);
+  assert.doesNotMatch((await make(cards.ProxmoxGuestCard, { guest: 100 }, hassWith(one)))._card(), /exists on/);
   assert.ok(customElements.get("proxmox-guest-card-editor").options(one).some((o) => o.value === "100"));
 });
 
-test("the guest editor stores server/VMID for a VMID used on two servers", () => {
+test("the guest editor stores server/VMID for a VMID used on two servers", async () => {
   const { data, vm } = twoServers();
   const options = customElements.get("proxmox-guest-card-editor").options(data);
   assert.deepEqual(
@@ -278,6 +284,22 @@ test("the guest editor stores server/VMID for a VMID used on two servers", () =>
   assert.ok(options.some((o) => o.value === "102" && o.label.startsWith("102 · ")));
   const e = new (customElements.get("proxmox-guest-card-editor"))();
   assert.deepEqual(e._clean(e._fromForm({ guests: ["pve2/100"] })), { guest: "pve2/100" });
+  // With node set, the machines of that server only, by their VMID
+  const onPve2 = customElements.get("proxmox-guest-card-editor").options(data, "pve2");
+  assert.deepEqual(onPve2.map((o) => o.value), ["100"]);
+  // The node field shows up with several servers only, for both guest editors
+  for (const [h, expected] of [[hassWith(data), true], [hass(), false]]) {
+    cards.resetInventory();
+    await cards.loadInventory(h);
+    for (const tag of ["proxmox-guest-card-editor", "proxmox-guest-mini-card-editor"]) {
+      const ed = new (customElements.get(tag))();
+      ed._hass = h;
+      ed._config = {};
+      const node = ed._fields().find((f) => f.name === "node");
+      assert.equal(!!node, expected, tag);
+      if (node) assert.deepEqual(node.selector.select.options.map((o) => o.value), ["", "pve1", "pve2"]);
+    }
+  }
 });
 
 test("the mini card editor offers the node card options its zoomed view uses, plus zoom", async () => {
