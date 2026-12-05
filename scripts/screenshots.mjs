@@ -57,7 +57,12 @@ const page_html = (theme, width) => `<!doctype html><html><head><meta charset="u
   body.card { padding: 16px; }
 </style></head><body><div id="root"></div></body></html>`;
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+const browser = await chromium.launch({
+  args: ["--disable-partial-raster"],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
 
 // A page showing the panel or a card of the setup `s`, with the mock data (`s.states` overriding some states).
 async function open(s) {
