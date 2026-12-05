@@ -1,5 +1,6 @@
 // Writes a capture only when its pixels differ from the file already there: re-encoding the same picture (another
-// zlib, another Chromium build) or rasterizer noise must not show up as a changed screenshot in a pull request.
+// zlib, another Chromium build) must not show up as a changed screenshot in a pull request, but any pixel that moves,
+// even by one level, does.
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,29 +33,11 @@ export const ffmpegPixels = (buf) =>
     }),
   );
 
-// Chromium's rasterizer is not bit-exact from one run to the next, and a GIF's palette and dithering amplify that:
-// a few hundred pixels come out a shade off. A pixel only counts as changed when a channel moves by more than
-// `SHADE`, and up to a `NOISE` share of changed pixels a capture is still the same picture; a real change (a glyph,
-// a colour, a moved element) touches far more.
-export const SHADE = 16;
-export const NOISE = 1e-5;
-
-/** True when two RGBA buffers of the same length differ, beyond `SHADE`, in at most `NOISE` of their pixels. */
-export const samePixels = (a, b) => {
-  if (a.length !== b.length) return false;
-  if (a.equals(b)) return true;
-  const allowed = Math.floor((a.length / 4) * NOISE);
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    let moved = false;
-    for (let k = i; k < i + 4; k++) if (Math.abs(a[k] - b[k]) > SHADE) moved = true;
-    if (moved && ++diff > allowed) return false;
-  }
-  return true;
-};
+/** True when two decoded RGBA buffers are identical: one pixel off by a single level is a change. */
+export const samePixels = (a, b) => a.equals(b);
 
 /**
- * Saves `data` at `path` unless the file there has the same size and the same decoded pixels (up to `NOISE`).
+ * Saves `data` at `path` unless the file there has the same size and exactly the same decoded pixels.
  * Returns true when the file was written. `pixels` decodes an image buffer (ffmpeg by default).
  */
 export const writeIfChanged = (path, data, pixels = ffmpegPixels) => {

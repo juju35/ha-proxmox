@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { imageSize, NOISE, SHADE, samePixels, writeIfChanged } from "../scripts/screenshot-write.mjs";
+import { imageSize, samePixels, writeIfChanged } from "../scripts/screenshot-write.mjs";
 
 /** A fake PNG: a real signature and IHDR size, then a "compressed" body that the stub decoder maps to its pixels. */
 const png = (w, h, body) => {
@@ -47,21 +47,27 @@ test("a capture with other pixels, another size or no previous file is written",
   });
 });
 
-test("rasterizer noise is the same picture, a real change is not", () => {
-  const n = Math.ceil(2 / NOISE); // pixels: two of them may change
-  const a = Buffer.alloc(n * 4, 0x80);
+test("pixels compare exactly: identical is the same picture, one level off is not", () => {
+  const a = Buffer.alloc(64 * 4, 0x80);
+  assert.equal(samePixels(a, Buffer.from(a)), true, "identical pixels");
   const b = Buffer.from(a);
-  for (let i = 0; i < b.length; i += 12) b[i] = 0x80 + SHADE; // a shade off everywhere
-  b[1] = 0x00;
-  b[4 * 7 + 2] = 0xff;
-  assert.equal(samePixels(a, b), true, "shades and two changed pixels");
-  b[4 * 99 + 1] = 0x00;
-  assert.equal(samePixels(a, b), false, "three changed pixels");
-  assert.equal(samePixels(a, Buffer.alloc(n * 4 + 4, 0x80)), false, "another length");
-  const tiny = Buffer.alloc(16 * 4, 0x80);
-  const other = Buffer.from(tiny);
-  other[3] = 0;
-  assert.equal(samePixels(tiny, other), false, "a small image allows no changed pixel");
+  b[4 * 9 + 1] = 0x81;
+  assert.equal(samePixels(a, b), false, "one pixel one level off");
+  assert.equal(samePixels(a, Buffer.alloc(65 * 4, 0x80)), false, "another length");
+});
+
+test("a capture one level off on one pixel is written", () => {
+  withDir((dir) => {
+    const file = join(dir, "card.png");
+    writeFileSync(file, png(10, 5, "a1"));
+    const decode = (buf) => {
+      const px = Buffer.alloc(10 * 5 * 4, 0x80);
+      if (buf.toString("latin1", 24) === "a2") px[17] = 0x81;
+      return px;
+    };
+    assert.equal(writeIfChanged(file, png(10, 5, "a2"), decode), true);
+    assert.equal(readFileSync(file).toString("latin1", 24), "a2");
+  });
 });
 
 test("image sizes are read from PNG and GIF headers", () => {
