@@ -124,6 +124,7 @@ export class ProxmoxPanel extends HTMLElement {
     .toggle { display:flex; align-items:center; gap:12px; cursor:pointer; }
     .toggle > div { flex:1; display:flex; flex-direction:column; gap:2px; font-size:14px; }
     .toggle small { font-size:11px; color:var(--secondary-text-color); }
+    .toggle.nodes-head { cursor:default; padding-top:8px; border-top:1px solid var(--divider-color); }
     .toggle input { width:18px; height:18px; accent-color:var(--px-accent); }
     .bar-save { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
     @media (max-width: 600px) {
@@ -939,7 +940,7 @@ export class ProxmoxPanel extends HTMLElement {
         <input type="checkbox" data-node-key="${esc(n.key)}"${hidden.has(n.key) ? "" : " checked"}></label>`,
     );
     const visible = nodes.length > 1
-      ? `<div class="sub">${esc(this._t("s_visible_nodes"))}</div><div class="note">${esc(this._t("s_visible_nodes_hint"))}</div>${nodes.join("")}`
+      ? `<div class="toggle nodes-head"><div><span>${esc(this._t("s_visible_nodes"))}</span><small>${esc(this._t("s_visible_nodes_hint"))}</small></div></div>${nodes.join("")}`
       : "";
     return `<div class="box form">
         ${toggle("show_stopped", "s_show_stopped")}
