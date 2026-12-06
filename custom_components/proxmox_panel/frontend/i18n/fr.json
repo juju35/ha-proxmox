@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Les stockages désactivés ou inactifs.",
   "s_show_history": "Afficher l’historique 24 h",
   "s_show_history_hint": "Les courbes derrière les anneaux CPU et RAM des nœuds.",
+  "s_visible_nodes": "Nœuds visibles",
+  "s_visible_nodes_hint": "Un nœud décoché est masqué avec ses machines, conteneurs et stockages, et exclu des alertes et du compteur de la barre latérale. Ses entités restent dans Home Assistant.",
   "save": "Enregistrer",
   "saved": "Enregistré.",
   "c_no_integration": "Ajoutez l’intégration Proxmox Panel : les cartes Proxmox lisent l’intégration Proxmox VE à travers elle.",

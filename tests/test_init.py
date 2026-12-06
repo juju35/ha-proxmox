@@ -128,3 +128,49 @@ async def test_cards_resource_and_files(hass: HomeAssistant, hass_client):
     # Removed with the entry
     await hass.config_entries.async_remove(entry.entry_id)
     assert not list(resources.async_items())
+
+
+def test_visible_inventory_hides_nodes_and_their_children():
+    from custom_components.proxmox_panel.panel import node_choices, visible_inventory
+
+    inventory = {
+        "configured": True,
+        "node": [
+            {"id": "n1", "key": "production", "name": "production"},
+            {"id": "n2", "key": "pvebakup", "name": "pvebakup"},
+            {"id": "n3", "key": "pvebakup", "name": "pvebakup"},  # the same node seen by Proxmox Extended Sensors
+        ],
+        "vm": [{"id": "v1", "node": "n1"}, {"id": "v2", "node": "n2"}],
+        "container": [{"id": "c1", "node": "n3"}],
+        "storage": [{"id": "s1", "node": "n1"}, {"id": "s2", "node": "n2"}],
+        "disk": [{"id": "d1", "node": "n3"}],
+        "pbs": [{"id": "p1", "node": None}],
+    }
+    assert visible_inventory(inventory, []) is inventory
+    out = visible_inventory(inventory, ["pvebakup"])
+    assert [n["id"] for n in out["node"]] == ["n1"]
+    assert [i["id"] for i in out["vm"]] == ["v1"]
+    assert out["container"] == [] and out["disk"] == []
+    assert [i["id"] for i in out["storage"]] == ["s1"]
+    assert [i["id"] for i in out["pbs"]] == ["p1"]
+    assert len(inventory["node"]) == 3  # the cached inventory is left untouched
+    assert node_choices(inventory) == [
+        {"key": "production", "name": "production"},
+        {"key": "pvebakup", "name": "pvebakup"},
+    ]
+
+
+async def test_update_hidden_nodes(hass: HomeAssistant, hass_ws_client):
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "hidden_nodes": ["pvebakup"]})
+    res = await client.receive_json()
+    assert res["success"] and res["result"]["settings"]["hidden_nodes"] == ["pvebakup"]
+    await hass.async_block_till_done()
+    assert entry.options["hidden_nodes"] == ["pvebakup"]
+    await client.send_json_auto_id({"type": f"{DOMAIN}/inventory"})
+    res = await client.receive_json()
+    assert res["result"]["all_nodes"] == []
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "hidden_nodes": "pvebakup"})
+    res = await client.receive_json()
+    assert not res["success"]

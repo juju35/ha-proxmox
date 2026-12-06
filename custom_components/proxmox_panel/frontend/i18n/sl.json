@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Shrambe, ki so onemogočene ali neaktivne.",
   "s_show_history": "Prikaži 24-urno zgodovino",
   "s_show_history_hint": "Krivulje za obroči CPU in RAM vozlišč.",
+  "s_visible_nodes": "Vidna vozlišča",
+  "s_visible_nodes_hint": "Neoznačeno vozlišče je skrito skupaj s svojimi stroji, vsebniki in shrambami ter izpuščeno iz opozoril in števca v stranski vrstici. Njegove entitete ostanejo v Home Assistant.",
   "save": "Shrani",
   "saved": "Shranjeno.",
   "c_no_integration": "Dodajte integracijo Proxmox Panel: kartice Proxmox prek nje berejo integracijo Proxmox VE.",

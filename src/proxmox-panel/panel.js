@@ -931,12 +931,22 @@ export class ProxmoxPanel extends HTMLElement {
     if (!this._settings) return `<div class="box"><div class="note">${esc(this._t("loading"))}</div></div>`;
     const toggle = (key, label) => `<label class="toggle"><div><span>${esc(this._t(label))}</span><small>${esc(this._t(`${label}_hint`))}</small></div>
         <input type="checkbox" data-key="${key}"${this._value(key) ? " checked" : ""}></label>`;
-    const changed = Object.keys(this._draft).some((k) => this._draft[k] !== this._settings[k]);
+    const changed = this._dirty();
+    // Visible nodes (#50): one box per node name, ticked when shown; the hidden ones are kept by name
+    const hidden = new Set(this._value("hidden_nodes") || []);
+    const nodes = (this._inv?.all_nodes || []).map(
+      (n) => `<label class="toggle"><div><span>${esc(n.name)}</span></div>
+        <input type="checkbox" data-node-key="${esc(n.key)}"${hidden.has(n.key) ? "" : " checked"}></label>`,
+    );
+    const visible = nodes.length > 1
+      ? `<div class="sub">${esc(this._t("s_visible_nodes"))}</div><div class="note">${esc(this._t("s_visible_nodes_hint"))}</div>${nodes.join("")}`
+      : "";
     return `<div class="box form">
         ${toggle("show_stopped", "s_show_stopped")}
         ${toggle("confirm_actions", "s_confirm")}
         ${toggle("hide_inactive_storage", "s_hide_storage")}
         ${toggle("show_history", "s_show_history")}
+        ${visible}
         <div class="bar-save"><button class="act" data-action="save"${changed ? "" : " disabled"}>${esc(this._t("save"))}</button>
           ${this._saved ? `<span class="note good" role="status">${esc(this._t("saved"))}</span>` : ""}</div></div>`;
   }
@@ -945,23 +955,48 @@ export class ProxmoxPanel extends HTMLElement {
     for (const input of host.querySelectorAll("input[data-key]")) {
       input.addEventListener("change", () => {
         this._draft[input.dataset.key] = input.checked;
-        this._saved = false;
-        const save = host.querySelector("[data-action=save]");
-        if (save) save.disabled = !Object.keys(this._draft).some((k) => this._draft[k] !== this._settings[k]);
-        host.querySelector(".note.good")?.remove();
+        this._edited(host);
+      });
+    }
+    for (const input of host.querySelectorAll("input[data-node-key]")) {
+      input.addEventListener("change", () => {
+        const hidden = new Set(this._value("hidden_nodes") || []);
+        if (input.checked) hidden.delete(input.dataset.nodeKey);
+        else hidden.add(input.dataset.nodeKey);
+        this._draft.hidden_nodes = [...hidden].sort();
+        this._edited(host);
       });
     }
     host.querySelector("[data-action=save]")?.addEventListener("click", () => this._save());
   }
 
+  /** Whether the draft differs from the saved settings (the hidden nodes compared as sorted lists). */
+  _dirty() {
+    const same = (a, b) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort()) : a === b);
+    return Object.keys(this._draft).some((k) => !same(this._draft[k], this._settings?.[k]));
+  }
+
+  _edited(host) {
+    this._saved = false;
+    const save = host.querySelector("[data-action=save]");
+    if (save) save.disabled = !this._dirty();
+    host.querySelector(".note.good")?.remove();
+  }
+
   async _save() {
     try {
+      const nodesChanged = "hidden_nodes" in this._draft;
       const res = await this._hass.callWS({ type: "proxmox_panel/update_settings", ...this._draft });
       if (res.ok) {
         this._settings = res.settings;
         if (this._inv) this._inv.settings = res.settings;
         this._draft = {};
         this._saved = true;
+        // The hidden nodes are left out by the integration: the inventory, read again
+        if (nodesChanged) {
+          this._node = "";
+          await this._load();
+        }
         // The curves behind the rings, shown again: their history, loaded now
         if (res.settings.show_history !== false && !Object.keys(this._history).length) this._loadHistory();
       }

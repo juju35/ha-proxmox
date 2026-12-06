@@ -103,6 +103,8 @@ export const PROXMOX_PANEL_EN = {
   s_hide_storage_hint: "Storage that is disabled or not active.",
   s_show_history: "Show 24 h history",
   s_show_history_hint: "The curves behind the CPU and RAM rings of the nodes.",
+  s_visible_nodes: "Visible nodes",
+  s_visible_nodes_hint: "An unticked node is hidden with its machines, containers and storage, and left out of the alerts and the sidebar count. Its entities stay in Home Assistant.",
   save: "Save",
   saved: "Saved.",
   // Proxmox Extended Sensors: the node's health band, the physical disks and the PBS datastores

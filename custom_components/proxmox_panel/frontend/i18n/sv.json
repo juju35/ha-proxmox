@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Lagring som är inaktiverad eller inte aktiv.",
   "s_show_history": "Visa 24 h-historik",
   "s_show_history_hint": "Kurvorna bakom nodernas CPU- och RAM-ringar.",
+  "s_visible_nodes": "Synliga noder",
+  "s_visible_nodes_hint": "En nod utan bock döljs med sina maskiner, containrar och lagringar och utesluts från varningarna och räknaren i sidofältet. Dess entiteter finns kvar i Home Assistant.",
   "save": "Spara",
   "saved": "Sparat.",
   "c_no_integration": "Lägg till integrationen Proxmox Panel: Proxmox-korten läser Proxmox VE-integrationen genom den.",

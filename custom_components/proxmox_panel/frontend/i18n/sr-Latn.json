@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Skladište koje je onemogućeno ili nije aktivno.",
   "s_show_history": "Prikaži istoriju za 24 č",
   "s_show_history_hint": "Krive iza CPU i RAM prstenova čvorova.",
+  "s_visible_nodes": "Vidljivi čvorovi",
+  "s_visible_nodes_hint": "Neoznačeni čvor se skriva zajedno sa svojim mašinama, kontejnerima i skladištima i izostavlja iz upozorenja i brojača u bočnoj traci. Njegovi entiteti ostaju u Home Assistant-u.",
   "save": "Sačuvaj",
   "saved": "Sačuvano.",
   "c_no_integration": "Dodajte integraciju Proxmox Panel: Proxmox kartice čitaju integraciju Proxmox VE preko nje.",

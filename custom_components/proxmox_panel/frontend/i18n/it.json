@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Archiviazione disattivata o non attiva.",
   "s_show_history": "Mostra lo storico 24 h",
   "s_show_history_hint": "Le curve dietro gli anelli CPU e RAM dei nodi.",
+  "s_visible_nodes": "Nodi visibili",
+  "s_visible_nodes_hint": "Un nodo non spuntato viene nascosto con le sue macchine, i container e gli storage, ed escluso dagli avvisi e dal contatore della barra laterale. Le sue entità restano in Home Assistant.",
   "save": "Salva",
   "saved": "Salvato.",
   "c_no_integration": "Aggiungi l’integrazione Proxmox Panel: le schede Proxmox leggono l’integrazione Proxmox VE tramite essa.",

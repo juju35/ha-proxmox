@@ -27,7 +27,7 @@ Home Assistant integration that adds a **Proxmox** panel to the sidebar and **Pr
 - **Backups**: the last backup of each node, how long it took and whether it failed, and a manual **Snapshot** of each virtual machine and container
 - **Proxmox Extended Sensors** (optional): with the [Proxmox Extended Sensors](https://github.com/Javisen/proxmox_sensors) integration installed, the nodes, machines, containers and storages are read from it too; a band under the node rings shows its temperature and health (score, IO wait, overload state); and two tabs appear — **Disks** (physical disks: SMART health, temperature, wear, power-on time) and **Datastores** (Proxmox Backup Server: usage, deduplication, last backup, GC / prune / verify status)
 - **Confirmation** before the actions that stop or restart something (stop, shut down, reset, restart, hibernate, node-wide actions), at the top of the list
-- **Settings**: stopped machines shown or not, the confirmation, inactive storage hidden
+- **Settings**: stopped machines shown or not, the confirmation, inactive storage hidden, the nodes shown (a backup server powered on once a month can be left out)
 - **Administrators only**: the panel and its commands are kept for administrators
 - **Cards** for your dashboards, seen by every user: a node card (`proxmox-card`) and its mini card, a virtual machine or container card (`proxmox-guest-card`) and its mini card, with an illustrated header (a server rack whose lights and network uplink follow the state, day and night) and the visual editor; their actions are offered to administrators only
 - The **Proxmox logo** as the sidebar icon, with a red **count** on it when something needs looking at: the nodes down plus the machines unavailable on a node that is up (administrators only, like the panel)
@@ -104,6 +104,7 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 | Ask before stopping or restarting | on | Stop, shut down, reset, restart, hibernate and the node-wide actions wait for a confirmation |
 | Hide inactive storage | off | Storage that is disabled or not active is left out of the Storage tab |
 | Show 24 h history | on | Off: the nodes' CPU and RAM rings are drawn without their 24-hour curves, and no history is fetched |
+| Visible nodes | every node | With several nodes, one box per node: an unticked node is hidden from every tab with its machines, containers, storage, disks and datastores, and left out of the top bar's state, the offline warnings and the sidebar count — handy for a backup server powered on now and then. Its entities stay in Home Assistant, and the cards still show it when you pick it |
 
 ## Cards
 

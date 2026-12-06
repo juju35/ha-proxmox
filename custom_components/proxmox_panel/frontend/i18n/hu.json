@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Letiltott vagy nem aktív tárolók.",
   "s_show_history": "24 órás előzmények megjelenítése",
   "s_show_history_hint": "A csomópontok CPU- és RAM-gyűrűi mögötti görbék.",
+  "s_visible_nodes": "Látható csomópontok",
+  "s_visible_nodes_hint": "A ki nem jelölt csomópont a gépeivel, konténereivel és tárolóival együtt rejtve marad, és kimarad a riasztásokból és az oldalsáv számlálójából. Az entitásai megmaradnak a Home Assistantban.",
   "save": "Mentés",
   "saved": "Mentve.",
   "c_no_integration": "Add hozzá a Proxmox Panel integrációt: a Proxmox kártyák ezen keresztül olvassák a Proxmox VE integrációt.",

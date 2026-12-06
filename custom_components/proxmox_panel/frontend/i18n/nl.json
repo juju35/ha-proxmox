@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Uitgeschakelde of niet-actieve opslag.",
   "s_show_history": "24-uursgeschiedenis weergeven",
   "s_show_history_hint": "De curves achter de CPU- en RAM-ringen van de nodes.",
+  "s_visible_nodes": "Zichtbare nodes",
+  "s_visible_nodes_hint": "Een niet-aangevinkte node wordt verborgen met zijn machines, containers en opslag, en telt niet mee in de waarschuwingen en de teller in de zijbalk. Zijn entiteiten blijven in Home Assistant.",
   "save": "Opslaan",
   "saved": "Opgeslagen.",
   "c_no_integration": "Voeg de integratie Proxmox Panel toe: de Proxmox-kaarten lezen de Proxmox VE-integratie via haar.",

@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Almacenamiento desactivado o inactivo.",
   "s_show_history": "Mostrar el historial de 24 h",
   "s_show_history_hint": "Las curvas detrás de los anillos de CPU y RAM de los nodos.",
+  "s_visible_nodes": "Nodos visibles",
+  "s_visible_nodes_hint": "Un nodo desmarcado se oculta con sus máquinas, contenedores y almacenamientos, y queda fuera de las alertas y del contador de la barra lateral. Sus entidades siguen en Home Assistant.",
   "save": "Guardar",
   "saved": "Guardado.",
   "c_no_integration": "Añade la integración Proxmox Panel: las tarjetas Proxmox leen la integración Proxmox VE a través de ella.",

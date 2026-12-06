@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Lager, der er deaktiveret eller ikke aktivt.",
   "s_show_history": "Vis 24-timers historik",
   "s_show_history_hint": "Kurverne bag nodernes CPU- og RAM-ringe.",
+  "s_visible_nodes": "Synlige noder",
+  "s_visible_nodes_hint": "En node uden flueben skjules med sine maskiner, containere og lagre og udelades af advarslerne og tælleren i sidepanelet. Dens entiteter bliver i Home Assistant.",
   "save": "Gem",
   "saved": "Gemt.",
   "c_no_integration": "Tilføj integrationen Proxmox Panel: Proxmox-kortene læser Proxmox VE-integrationen gennem den.",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-06
+
+### Features
+- Panel: Visible nodes setting — untick a node (a backup server powered on once a month, say) to hide it from every tab with its machines, containers, storage, disks and datastores, and leave it out of the top bar's state, the offline warnings and the sidebar count; its entities stay untouched (#50)
+
 ## 1.8.1 - 2026-11-29
 
 ### Fixes

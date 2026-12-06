@@ -3,7 +3,8 @@
 The panel (``frontend/proxmox-panel.js``) has six tabs: Nodes, Virtual machines, Containers, Storage, Backups and
 Settings. It reads the states of the Proxmox VE entities and acts by pressing their buttons, so it only needs:
 
-- ``proxmox_panel/inventory``: the nodes, virtual machines, containers and storages with their entity ids;
+- ``proxmox_panel/inventory``: the nodes, virtual machines, containers and storages with their entity ids, the hidden
+  nodes and what runs on them left out (every node is listed in ``all_nodes`` for the settings);
 - ``proxmox_panel/settings`` / ``proxmox_panel/update_settings``: the settings (options of the entry);
 - ``proxmox_panel/cards``: what the Lovelace cards need (the inventory and whether actions are confirmed).
 
@@ -24,6 +25,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_CONFIRM_ACTIONS,
+    CONF_HIDDEN_NODES,
     DEFAULTS,
     DOMAIN,
     PANEL_ICON,
@@ -40,7 +42,34 @@ from .discovery import async_inventory
 def settings(entry: ConfigEntry | None) -> dict[str, Any]:
     """The settings, defaults filled in (an option no longer offered is left out)."""
     options = entry.options if entry else {}
-    return {key: options.get(key, default) for key, default in DEFAULTS.items()}
+    current = {key: options.get(key, default) for key, default in DEFAULTS.items()}
+    current[CONF_HIDDEN_NODES] = list(current[CONF_HIDDEN_NODES] or [])
+    return current
+
+
+# Every list whose items belong to a node (through their ``node`` device id)
+NODE_CHILDREN = ("vm", "container", "storage", "disk", "pbs")
+
+
+def node_choices(inventory: dict[str, Any]) -> list[dict[str, str]]:
+    """Every node once by its name (``key``), for the Visible nodes setting: a node seen by Proxmox VE and Proxmox
+    Extended Sensors is two devices of the same name."""
+    seen: dict[str, str] = {}
+    for node in inventory.get("node", []):
+        seen.setdefault(node["key"], node["name"])
+    return [{"key": key, "name": name} for key, name in seen.items()]
+
+
+def visible_inventory(inventory: dict[str, Any], hidden: list[str]) -> dict[str, Any]:
+    """The inventory without the hidden nodes (by name) and everything on them (juju35/ha-proxmox#50)."""
+    if not hidden:
+        return inventory
+    names = set(hidden)
+    ids = {node["id"] for node in inventory.get("node", []) if node["key"] in names}
+    out = {**inventory, "node": [node for node in inventory.get("node", []) if node["id"] not in ids]}
+    for kind in NODE_CHILDREN:
+        out[kind] = [item for item in inventory.get(kind, []) if item.get("node") not in ids]
+    return out
 
 
 def _entry(hass: HomeAssistant) -> ConfigEntry | None:
@@ -102,7 +131,16 @@ def async_register_commands(hass: HomeAssistant) -> None:
 @websocket_api.require_admin
 @callback
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    connection.send_result(msg["id"], {**cached_inventory(hass), "settings": settings(_entry(hass))})
+    current = settings(_entry(hass))
+    inventory = cached_inventory(hass)
+    connection.send_result(
+        msg["id"],
+        {
+            **visible_inventory(inventory, current[CONF_HIDDEN_NODES]),
+            "all_nodes": node_choices(inventory),
+            "settings": current,
+        },
+    )
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cards"})
@@ -122,7 +160,8 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/update_settings",
-        **{vol.Optional(key): bool for key in DEFAULTS},
+        **{vol.Optional(key): bool for key in DEFAULTS if key != CONF_HIDDEN_NODES},
+        vol.Optional(CONF_HIDDEN_NODES): [str],
     }
 )
 @websocket_api.require_admin

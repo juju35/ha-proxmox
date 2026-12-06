@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Úložiská vypnuté alebo neaktívne.",
   "s_show_history": "Zobraziť 24 h históriu",
   "s_show_history_hint": "Krivky za prstencami CPU a RAM uzlov.",
+  "s_visible_nodes": "Viditeľné uzly",
+  "s_visible_nodes_hint": "Neoznačený uzol sa skryje aj so svojimi strojmi, kontajnermi a úložiskami a vynechá sa z upozornení a počítadla na bočnom paneli. Jeho entity zostávajú v Home Assistant.",
   "save": "Uložiť",
   "saved": "Uložené.",
   "c_no_integration": "Pridajte integráciu Proxmox Panel: karty Proxmox cez ňu čítajú integráciu Proxmox VE.",

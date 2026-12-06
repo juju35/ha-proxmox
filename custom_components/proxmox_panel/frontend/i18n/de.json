@@ -84,6 +84,8 @@
   "s_hide_storage_hint": "Deaktivierter oder nicht aktiver Speicher.",
   "s_show_history": "24-h-Verlauf anzeigen",
   "s_show_history_hint": "Die Kurven hinter den CPU- und RAM-Ringen der Knoten.",
+  "s_visible_nodes": "Sichtbare Knoten",
+  "s_visible_nodes_hint": "Ein nicht angehakter Knoten wird mit seinen Maschinen, Containern und Speichern ausgeblendet und aus den Warnungen und dem Zähler der Seitenleiste ausgenommen. Seine Entitäten bleiben in Home Assistant.",
   "save": "Speichern",
   "saved": "Gespeichert.",
   "c_no_integration": "Füge die Integration Proxmox Panel hinzu: Die Proxmox-Karten lesen die Proxmox-VE-Integration über sie.",

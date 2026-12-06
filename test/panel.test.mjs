@@ -292,3 +292,22 @@ test("an address on Disks or Datastores opens that tab once the inventory has it
   p._render();
   assert.equal(p._tab, "vms");
 });
+
+test("settings: Visible nodes lists every node, a ticked box per visible node; saving reads the inventory again", async () => {
+  const calls = [];
+  const p = panel(calls);
+  p._inv = { ...p._inv, all_nodes: [{ key: "production", name: "production" }, { key: "pvebakup", name: "pvebakup" }] };
+  p._settings = { ...p._settings, hidden_nodes: ["pvebakup"] };
+  const html = p._settingsHtml();
+  assert.match(html, /Visible nodes/);
+  assert.match(html, /data-node-key="production" checked/);
+  assert.doesNotMatch(html, /data-node-key="pvebakup" checked/);
+  // One node only: nothing to choose
+  p._inv = { ...p._inv, all_nodes: [{ key: "production", name: "production" }] };
+  assert.doesNotMatch(p._settingsHtml(), /Visible nodes/);
+  // The same list in another order is no change
+  p._draft = { hidden_nodes: ["pvebakup"] };
+  assert.equal(p._dirty(), false);
+  p._draft = { hidden_nodes: [] };
+  assert.equal(p._dirty(), true);
+});
