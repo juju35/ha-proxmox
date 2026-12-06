@@ -136,8 +136,8 @@ def test_visible_inventory_hides_nodes_and_their_children():
     inventory = {
         "configured": True,
         "node": [
-            {"id": "n1", "key": "production", "name": "production"},
-            {"id": "n2", "key": "pvebakup", "name": "pvebakup"},
+            {"id": "n1", "key": "node/production", "name": "production"},
+            {"id": "n2", "key": "node/pvebakup", "name": "pvebakup"},  # Proxmox VE: node/<name>
             {"id": "n3", "key": "pvebakup", "name": "pvebakup"},  # the same node seen by Proxmox Extended Sensors
         ],
         "vm": [{"id": "v1", "node": "n1"}, {"id": "v2", "node": "n2"}],

@@ -51,12 +51,17 @@ def settings(entry: ConfigEntry | None) -> dict[str, Any]:
 NODE_CHILDREN = ("vm", "container", "storage", "disk", "pbs")
 
 
+def node_name(node: dict[str, Any]) -> str:
+    """A node's Proxmox name: Proxmox VE keys it ``node/<name>``, Proxmox Extended Sensors by its bare name."""
+    return str(node["key"]).removeprefix("node/")
+
+
 def node_choices(inventory: dict[str, Any]) -> list[dict[str, str]]:
-    """Every node once by its name (``key``), for the Visible nodes setting: a node seen by Proxmox VE and Proxmox
-    Extended Sensors is two devices of the same name."""
+    """Every node once by its name, for the Visible nodes setting: a node seen by Proxmox VE and Proxmox Extended
+    Sensors is two devices of the same name."""
     seen: dict[str, str] = {}
     for node in inventory.get("node", []):
-        seen.setdefault(node["key"], node["name"])
+        seen.setdefault(node_name(node), node["name"])
     return [{"key": key, "name": name} for key, name in seen.items()]
 
 
@@ -65,7 +70,7 @@ def visible_inventory(inventory: dict[str, Any], hidden: list[str]) -> dict[str,
     if not hidden:
         return inventory
     names = set(hidden)
-    ids = {node["id"] for node in inventory.get("node", []) if node["key"] in names}
+    ids = {node["id"] for node in inventory.get("node", []) if node_name(node) in names}
     out = {**inventory, "node": [node for node in inventory.get("node", []) if node["id"] not in ids]}
     for kind in NODE_CHILDREN:
         out[kind] = [item for item in inventory.get(kind, []) if item.get("node") not in ids]

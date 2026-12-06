@@ -177,9 +177,9 @@ export const inventory = {
   ...items,
   // Every node for the Visible nodes setting: a backup server, hidden (#50)
   all_nodes: [
-    { key: "node/pve1", name: "pve1" },
-    { key: "node/pve-backup", name: "pve-backup" },
+    { key: "pve1", name: "pve1" },
+    { key: "pve-backup", name: "pve-backup" },
   ],
-  settings: { show_stopped: true, confirm_actions: true, hide_inactive_storage: false, show_history: true, hidden_nodes: ["node/pve-backup"] },
+  settings: { show_stopped: true, confirm_actions: true, hide_inactive_storage: false, show_history: true, hidden_nodes: ["pve-backup"] },
 };
 export { history, states };
