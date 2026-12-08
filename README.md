@@ -103,8 +103,8 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 | Show stopped machines | on | Off: the VMs and Containers tabs list the running and suspended machines only, and say how many are hidden |
 | Ask before stopping or restarting | on | Stop, shut down, reset, restart, hibernate and the node-wide actions wait for a confirmation |
 | Hide inactive storage | off | Storage that is disabled or not active is left out of the Storage tab |
-| Hide unavailable entities | off | Machines, containers, storage, disks and datastores whose entities are all `unavailable` or `unknown` are left out of every tab and the sidebar count — the leftovers of a machine deleted from Proxmox, or of a second server that is off |
-| Hide disabled entities | off | The same, for the items whose entities are all disabled in Home Assistant |
+| Hide unavailable entities | off | Machines, containers, storage, disks and datastores whose entities are all `unavailable` or `unknown` are left out of every tab and the sidebar count — the leftovers of a machine deleted from Proxmox, or of a second server that is off. Read from the live states: an item comes back as soon as one of its values does. The buttons are not counted |
+| Hide disabled entities | off | The same, for the items whose entities are all disabled in Home Assistant (buttons not counted) |
 | Show 24 h history | on | Off: the nodes' CPU and RAM rings are drawn without their 24-hour curves, and no history is fetched |
 | Visible nodes | every node | With several nodes, one box per node: an unticked node is hidden from every tab with its machines, containers, storage, disks and datastores, and left out of the top bar's state, the offline warnings and the sidebar count — handy for a backup server powered on now and then. Its entities stay in Home Assistant, and the cards still show it when you pick it |
 

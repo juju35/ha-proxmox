@@ -83,7 +83,7 @@
   "s_hide_storage": "Masquer le stockage inactif",
   "s_hide_storage_hint": "Les stockages désactivés ou inactifs.",
   "s_hide_unavailable": "Masquer les entités indisponibles",
-  "s_hide_unavailable_hint": "Machines, conteneurs, stockages, disques et datastores dont toutes les entités sont indisponibles : supprimés de Proxmox, ou sur un serveur éteint. Les boutons ne comptent pas, Home Assistant les laisse inconnus.",
+  "s_hide_unavailable_hint": "Machines, conteneurs, stockages, disques et datastores dont toutes les entités sont indisponibles : supprimés de Proxmox, ou sur un serveur éteint. Les boutons ne comptent pas.",
   "s_hide_disabled": "Masquer les entités désactivées",
   "s_hide_disabled_hint": "Machines, conteneurs, stockages, disques et datastores dont toutes les entités sont désactivées dans Home Assistant. Les boutons ne comptent pas.",
   "s_show_history": "Afficher l’historique 24 h",
