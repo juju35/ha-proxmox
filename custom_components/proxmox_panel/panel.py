@@ -4,8 +4,8 @@ The panel (``frontend/proxmox-panel.js``) has six tabs: Nodes, Virtual machines,
 Settings. It reads the states of the Proxmox VE entities and acts by pressing their buttons, so it only needs:
 
 - ``proxmox_panel/inventory``: the nodes, virtual machines, containers and storages with their entity ids, the hidden
-  nodes, what runs on them and the machines and storages the Hide unavailable and Hide disabled settings leave out
-  (every node is listed in ``all_nodes`` for the settings);
+  nodes, what runs on them and the machines and storages the Hide disabled setting leaves out (every node is listed
+  in ``all_nodes`` for the settings; the Hide unavailable setting is applied by the panel from the live states);
 - ``proxmox_panel/settings`` / ``proxmox_panel/update_settings``: the settings (options of the entry);
 - ``proxmox_panel/cards``: what the Lovelace cards need (the inventory and whether actions are confirmed).
 
@@ -28,7 +28,6 @@ from .const import (
     CONF_CONFIRM_ACTIONS,
     CONF_HIDDEN_NODES,
     CONF_HIDE_DISABLED,
-    CONF_HIDE_UNAVAILABLE,
     DEFAULTS,
     DOMAIN,
     PANEL_ICON,
@@ -80,10 +79,6 @@ def visible_inventory(inventory: dict[str, Any], hidden: list[str]) -> dict[str,
     return out
 
 
-# The states a Home Assistant entity is left in when what it reads is gone
-UNAVAILABLE_STATES = ("unavailable", "unknown")
-
-
 def _button_slots(kind: str) -> set[str]:
     """The item's slots that are buttons: the actions (start, stop…), which act on the item and read no value."""
     return set(SLOTS.get(kind, {}).get("button", {}).values()) | set(
@@ -94,8 +89,9 @@ def _button_slots(kind: str) -> set[str]:
 def _value_entities(item: dict[str, Any]) -> dict[str, str]:
     """The slots of the item that tell something about it, with their entity id.
 
-    The buttons are left out: they are stateless, so Home Assistant keeps them ``unknown`` whatever the item does,
-    and they would make a healthy machine look unavailable (juju35/ha-proxmox#52).
+    The buttons are left out: their state is the time they were last pressed (``unknown`` until then), restored
+    across restarts, so it says nothing about the item — a machine deleted from Proxmox would look alive through a
+    button pressed once (juju35/ha-proxmox#52).
     """
     buttons = _button_slots(item.get("kind") or "")
     return {
@@ -111,22 +107,6 @@ def _value_disabled(item: dict[str, Any]) -> list[str]:
     return [slot for slot in item.get("disabled") or [] if slot not in buttons]
 
 
-def _all_unavailable(hass: HomeAssistant, item: dict[str, Any]) -> bool:
-    """Whether every entity of a machine, container, storage, disk or datastore is unavailable (or not loaded).
-
-    The buttons are not counted: they are always ``unknown``, so a machine whose only enabled entities are its
-    actions is not unavailable, it is disabled (the other setting hides it).
-    """
-    entities = _value_entities(item)
-    if not entities:
-        return False
-    for entity_id in entities.values():
-        state = hass.states.get(entity_id)
-        if state is not None and state.state not in UNAVAILABLE_STATES:
-            return False
-    return True
-
-
 def _all_disabled(item: dict[str, Any]) -> bool:
     """Whether every entity of the item is disabled in Home Assistant (none is enabled, some are disabled).
 
@@ -135,23 +115,20 @@ def _all_disabled(item: dict[str, Any]) -> bool:
     return not _value_entities(item) and bool(_value_disabled(item))
 
 
-def filtered_inventory(hass: HomeAssistant, inventory: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
-    """The inventory without the items the Hide unavailable and Hide disabled settings leave out.
+def filtered_inventory(inventory: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
+    """The inventory without the items the Hide disabled setting leaves out.
 
+    Disabled entities come from the entity registry, whose changes drop the cached inventory, so the filter can run
+    here. The Hide unavailable setting is applied by the panel and the sidebar count from the live states instead: an
+    item hidden here would not come back when its server is powered on again until the inventory is read again.
     The nodes are never filtered: a node that is down is what the sidebar count warns about, and the Visible nodes
     setting already hides a whole server. The cached inventory is left untouched.
     """
-    hide_unavailable = bool(current.get(CONF_HIDE_UNAVAILABLE))
-    hide_disabled = bool(current.get(CONF_HIDE_DISABLED))
-    if not (hide_unavailable or hide_disabled):
+    if not current.get(CONF_HIDE_DISABLED):
         return inventory
     out = {**inventory}
     for kind in NODE_CHILDREN:
-        out[kind] = [
-            item
-            for item in inventory.get(kind, [])
-            if not (hide_disabled and _all_disabled(item)) and not (hide_unavailable and _all_unavailable(hass, item))
-        ]
+        out[kind] = [item for item in inventory.get(kind, []) if not _all_disabled(item)]
     return out
 
 
@@ -216,7 +193,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     current = settings(_entry(hass))
     inventory = cached_inventory(hass)
-    shown = filtered_inventory(hass, visible_inventory(inventory, current[CONF_HIDDEN_NODES]), current)
+    shown = filtered_inventory(visible_inventory(inventory, current[CONF_HIDDEN_NODES]), current)
     connection.send_result(
         msg["id"],
         {

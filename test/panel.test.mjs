@@ -339,8 +339,75 @@ test("settings: Hide unavailable and Hide disabled entities toggles; saving them
   assert.equal(loaded, 1);
   assert.equal(p._node, "");
   assert.equal(p._settings.hide_disabled, true);
+  // Hide unavailable is applied from the live states: no need to read the inventory again
+  p._draft = { hide_unavailable: true };
+  await p._save();
+  assert.equal(loaded, 1);
+  assert.equal(p._settings.hide_unavailable, true);
   // A setting the panel does not filter with leaves the inventory alone
   p._draft = { show_history: true };
   await p._save();
   assert.equal(loaded, 1);
+});
+
+const hideInv = () => ({
+  settings: { hide_unavailable: true },
+  node: [{ kind: "node", id: "n1", entities: { status: "sensor.n1_gone" } }],
+  vm: [
+    { kind: "vm", id: "v1", node: "n1", entities: { status: "sensor.v1_status", restart: "button.v1_restart" } },
+    // Every value gone: hidden, its button pressed once (a timestamp) is no sign of life
+    { kind: "vm", id: "v2", node: "n1", entities: { status: "sensor.v2_status", cpu: "sensor.v2_cpu", restart: "button.v2_restart" } },
+    // Only its buttons: nothing to tell from, shown
+    { kind: "vm", id: "v3", node: "n1", entities: { restart: "button.v3_restart" } },
+    // No state at all yet (Home Assistant starting): shown
+    { kind: "vm", id: "v4", node: "n1", entities: { status: "sensor.v4_status" } },
+  ],
+  container: [],
+  storage: [{ kind: "storage", id: "s1", node: "n1", entities: { usage: "sensor.s1_usage" } }],
+});
+const hideStates = () => ({
+  "sensor.n1_gone": { state: "unavailable" },
+  "sensor.v1_status": { state: "running" },
+  "button.v1_restart": { state: "unknown" },
+  "sensor.v2_status": { state: "unavailable" },
+  "sensor.v2_cpu": { state: "unknown" },
+  "button.v2_restart": { state: "2026-12-01T10:00:00+00:00" },
+  "button.v3_restart": { state: "unknown" },
+  "sensor.s1_usage": { state: "unavailable" },
+});
+
+test("Hide unavailable: items whose values are all unavailable are left out, from the live states", () => {
+  const hass = { states: hideStates() };
+  const inv = hideInv();
+  const ids = (kind, settings) => lib.proxmoxShown(hass, inv, kind, settings).map((i) => i.id);
+  assert.deepEqual(ids("vm"), ["v1", "v3", "v4"]);
+  assert.deepEqual(ids("storage"), []);
+  assert.deepEqual(ids("node"), ["n1"]); // a node down is never hidden
+  assert.deepEqual(ids("vm", { hide_unavailable: false }), ["v1", "v2", "v3", "v4"]);
+  // Its server back on: shown again at once, without reading the inventory again
+  hass.states["sensor.v2_cpu"] = { state: "3" };
+  hass.states["sensor.s1_usage"] = { state: "42" };
+  assert.deepEqual(ids("vm"), ["v1", "v2", "v3", "v4"]);
+  assert.deepEqual(ids("storage"), ["s1"]);
+});
+
+test("Hide unavailable: the panel's lists follow the setting being edited", () => {
+  const p = panel();
+  p._hass = { ...p._hass, states: hideStates() };
+  p._inv = hideInv();
+  p._settings = { hide_unavailable: false };
+  assert.equal(p._items("vm").length, 4);
+  p._settings = { hide_unavailable: true };
+  assert.deepEqual(p._items("vm").map((i) => i.id), ["v1", "v3", "v4"]);
+  p._inv = null;
+  assert.deepEqual(p._items("vm"), []);
+});
+
+test("Hide unavailable: the sidebar count leaves out the hidden machines", () => {
+  const states = { ...hideStates(), "sensor.n1_gone": { state: "online" } };
+  const hass = { states };
+  const inv = hideInv();
+  // v2 unavailable on a node that is up: counted, unless the setting hides it
+  assert.equal(lib.proxmoxProblems(hass, { ...inv, settings: {} }), 3); // v2, v3 and v4 have no status
+  assert.equal(lib.proxmoxProblems(hass, inv), 2);
 });

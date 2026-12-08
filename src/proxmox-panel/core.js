@@ -47,6 +47,7 @@ import {
   proxmoxRing,
   proxmoxRackSvg,
   proxmoxSceneOf,
+  proxmoxShown,
   proxmoxUplinkHtml,
   PROXMOX_BANNER_STYLE,
   PROXMOX_COLORS,

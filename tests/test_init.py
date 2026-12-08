@@ -164,100 +164,59 @@ def _item(item_id, node: str | None = "n1", entities=None, disabled=None):
     return {"id": item_id, "node": node, "entities": entities or {}, "disabled": disabled or []}
 
 
-async def test_filtered_inventory_hides_unavailable_and_disabled(hass: HomeAssistant):
+def test_filtered_inventory_hides_disabled():
     from custom_components.proxmox_panel.panel import filtered_inventory
 
-    hass.states.async_set("sensor.running", "running")
-    hass.states.async_set("sensor.gone", "unavailable")
-    hass.states.async_set("sensor.unknown", "unknown")
     inventory = {
         "configured": True,
-        "node": [_item("n1", node=None, entities={"status": "sensor.running"})],
+        "node": [_item("n1", node=None, disabled=["cpu", "memory_pct"])],
         "vm": [
             _item("v1", entities={"status": "sensor.running"}),
-            _item("v2", entities={"status": "sensor.gone", "cpu": "sensor.unknown"}),
+            _item("v2", entities={"status": "sensor.gone"}),  # unavailable: the panel hides it, from the live states
             _item("v3", entities={}, disabled=["status", "cpu"]),
         ],
-        "container": [_item("c1", entities={})],  # no entity at all: neither unavailable nor disabled
-        "storage": [_item("s1", entities={"usage": "sensor.missing"})],  # no state: not loaded, unavailable
+        "container": [_item("c1", entities={})],  # no entity at all: not disabled
+        "storage": [_item("s1", entities={}, disabled=["usage"])],
         "disk": [],
         "pbs": [],
     }
-    # Off by default: nothing is left out
-    assert filtered_inventory(hass, inventory, {"hide_unavailable": False, "hide_disabled": False}) is inventory
-    # Unavailable: a machine deleted from Proxmox, a second server that is off
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": True, "hide_disabled": False})
-    assert [i["id"] for i in out["vm"]] == ["v1", "v3"]
-    assert [i["id"] for i in out["storage"]] == []
-    assert [i["id"] for i in out["container"]] == ["c1"]
-    assert [n["id"] for n in out["node"]] == ["n1"]  # a node down is what the sidebar count warns about
-    assert len(inventory["vm"]) == 3  # the cached inventory is left untouched
-    # Disabled: every entity disabled in Home Assistant
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": False, "hide_disabled": True})
+    # Off by default: nothing is left out, Hide unavailable is not applied here
+    assert filtered_inventory(inventory, {"hide_unavailable": True, "hide_disabled": False}) is inventory
+    out = filtered_inventory(inventory, {"hide_unavailable": False, "hide_disabled": True})
     assert [i["id"] for i in out["vm"]] == ["v1", "v2"]
     assert [i["id"] for i in out["container"]] == ["c1"]
-    assert [i["id"] for i in out["storage"]] == ["s1"]
-    # Both
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": True, "hide_disabled": True})
-    assert [i["id"] for i in out["vm"]] == ["v1"]
     assert [i["id"] for i in out["storage"]] == []
+    assert [n["id"] for n in out["node"]] == ["n1"]  # a node down is what the sidebar count warns about
+    assert len(inventory["vm"]) == 3  # the cached inventory is left untouched
 
 
-async def test_filtered_inventory_never_counts_buttons(hass: HomeAssistant):
-    """The buttons are always ``unknown``: they make no machine unavailable and keep none shown (#52)."""
+def test_filtered_inventory_never_counts_buttons():
+    """A button is no reason to keep an item whose values are all disabled (#52)."""
     from custom_components.proxmox_panel.panel import filtered_inventory
 
-    hass.states.async_set("sensor.running", "running")
-    hass.states.async_set("button.v1_restart", "unknown")
-    hass.states.async_set("button.v2_restart", "unknown")
-    hass.states.async_set("button.v3_restart", "unknown")
+    def vm(item_id, entities, disabled):
+        return {"kind": "vm", "id": item_id, "node": "n1", "entities": entities, "disabled": disabled}
+
     inventory = {
         "configured": True,
         "node": [],
         "vm": [
-            # Only its actions are enabled: not unavailable, and disabled once the buttons are left out
-            {"kind": "vm", "id": "v1", "node": "n1", "entities": {"restart": "button.v1_restart"}, "disabled": ["cpu"]},
-            # A healthy machine keeps its buttons: they say nothing, so it stays
-            {
-                "kind": "vm",
-                "id": "v2",
-                "node": "n1",
-                "entities": {"status": "sensor.running", "restart": "button.v2_restart"},
-                "disabled": [],
-            },
-            # Disabled entities and an enabled button: still disabled, the button is not a reason to keep it
-            {
-                "kind": "vm",
-                "id": "v3",
-                "node": "n1",
-                "entities": {"restart": "button.v3_restart"},
-                "disabled": ["status", "cpu", "start", "stop"],
-            },
+            # Only its actions are enabled: disabled once the buttons are left out
+            vm("v1", {"restart": "button.v1_restart"}, ["cpu"]),
+            # A healthy machine keeps its buttons: it stays
+            vm("v2", {"status": "sensor.v2_status", "restart": "button.v2_restart"}, []),
+            # Disabled buttons among disabled values: still disabled
+            vm("v3", {"restart": "button.v3_restart"}, ["status", "cpu", "start", "stop"]),
+            # Only buttons are disabled, a value is enabled: shown
+            vm("v4", {"status": "sensor.v4_status"}, ["start", "stop"]),
         ],
         "container": [],
         "storage": [],
         "disk": [],
         "pbs": [],
     }
-    # A button on its own, in an unknown state, is not an unavailable machine
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": True, "hide_disabled": False})
-    assert [i["id"] for i in out["vm"]] == ["v1", "v2", "v3"]
-    # Disabled: every entity but the buttons is disabled
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": False, "hide_disabled": True})
-    assert [i["id"] for i in out["vm"]] == ["v2"]
-    # A machine whose values are gone is still unavailable, buttons or not
-    hass.states.async_set("sensor.gone", "unavailable")
-    inventory["vm"].append(
-        {
-            "kind": "vm",
-            "id": "v4",
-            "node": "n1",
-            "entities": {"status": "sensor.gone", "restart": "button.v2_restart"},
-            "disabled": [],
-        }
-    )
-    out = filtered_inventory(hass, inventory, {"hide_unavailable": True, "hide_disabled": False})
-    assert [i["id"] for i in out["vm"]] == ["v1", "v2", "v3"]
+    out = filtered_inventory(inventory, {"hide_unavailable": False, "hide_disabled": True})
+    assert [i["id"] for i in out["vm"]] == ["v2", "v4"]
 
 
 async def test_update_hide_unavailable_and_disabled(hass: HomeAssistant, hass_ws_client):

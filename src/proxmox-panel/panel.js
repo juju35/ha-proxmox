@@ -1,7 +1,7 @@
 // ── End of the folded top bar ──
 import { PROXMOX_PANEL_DOMAINS, PROXMOX_PANEL_SENSOR_TABS, PROXMOX_PANEL_TABS, PROXMOX_PANEL_VERSION, PROXMOX_PANEL_VE_DOMAINS } from "./core.js";
 import { proxmoxPanelFold } from "./fold.js";
-import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
+import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxShown, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -278,8 +278,9 @@ export class ProxmoxPanel extends HTMLElement {
     this._loadHistory();
   }
 
+  /** A list of the inventory, the unavailable items left out from the live states when the setting says so. */
   _items(kind) {
-    return this._inv?.[kind] || [];
+    return proxmoxShown(this._hass, this._inv, kind, this._settings);
   }
 
   /** The 24 h history of the nodes' CPU and RAM, for the curves behind their rings. */
@@ -989,16 +990,16 @@ export class ProxmoxPanel extends HTMLElement {
   async _save() {
     try {
       const nodesChanged = "hidden_nodes" in this._draft;
-      // Whether the machines and storages shown come from the server: they are filtered by these two settings
-      const shownChanged = "hide_unavailable" in this._draft || "hide_disabled" in this._draft;
+      // The disabled items are left out by the integration (the unavailable ones by the panel, from the live states)
+      const shownChanged = "hide_disabled" in this._draft;
       const res = await this._hass.callWS({ type: "proxmox_panel/update_settings", ...this._draft });
       if (res.ok) {
         this._settings = res.settings;
         if (this._inv) this._inv.settings = res.settings;
         this._draft = {};
         this._saved = true;
-        // The hidden nodes and the hidden machines and storages are left out by the integration: the inventory, read
-        // again
+        // The hidden nodes and the disabled machines and storages are left out by the integration: the inventory,
+        // read again
         if (nodesChanged || shownChanged) {
           this._node = "";
           await this._load();

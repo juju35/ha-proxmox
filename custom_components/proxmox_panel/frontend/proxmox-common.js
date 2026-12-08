@@ -102,7 +102,7 @@ export const PROXMOX_PANEL_EN = {
   s_hide_storage: "Hide inactive storage",
   s_hide_storage_hint: "Storage that is disabled or not active.",
   s_hide_unavailable: "Hide unavailable entities",
-  s_hide_unavailable_hint: "Machines, containers, storage, disks and datastores whose entities are all unavailable: one deleted from Proxmox, or on a server that is off. The buttons are not counted, as Home Assistant keeps them unknown.",
+  s_hide_unavailable_hint: "Machines, containers, storage, disks and datastores whose entities are all unavailable: one deleted from Proxmox, or on a server that is off. The buttons are not counted.",
   s_hide_disabled: "Hide disabled entities",
   s_hide_disabled_hint: "Machines, containers, storage, disks and datastores whose entities are all disabled in Home Assistant. The buttons are not counted.",
   s_show_history: "Show 24 h history",
@@ -452,10 +452,30 @@ export const proxmoxSceneOf = (hass, nodes, guests) => {
  * What needs looking at, for the sidebar entry's count: the nodes down, and the machines unavailable on a node that is
  * up (those of a node down are counted with it).
  */
+/**
+ * Whether every entity of a machine, container, storage, disk or datastore is unavailable or unknown: one deleted from
+ * Proxmox, or on a server that is off (the Hide unavailable setting, juju35/ha-proxmox#52). Read from the live states,
+ * so the item comes back as soon as one of its values does. The buttons are not counted: their state is the time they
+ * were last pressed, restored across restarts, which says nothing about the item. An entity with no state at all
+ * (Home Assistant still starting) cannot tell, so it keeps the item shown.
+ */
+export const proxmoxAllUnavailable = (hass, item) => {
+  const ids = Object.values(item?.entities || {}).filter((id) => !id.startsWith("button."));
+  return ids.length > 0 && ids.every((id) => hass?.states?.[id] && !proxmoxState(hass, id));
+};
+
+/** The items of a list the panel shows: all of them, or without the unavailable ones when the setting is on (the
+ * nodes never: a node down is what the sidebar count warns about). */
+export const proxmoxShown = (hass, inv, kind, settings = inv?.settings) => {
+  const items = inv?.[kind] || [];
+  if (kind === "node" || !settings?.hide_unavailable) return items;
+  return items.filter((item) => !proxmoxAllUnavailable(hass, item));
+};
+
 export const proxmoxProblems = (hass, inv) => {
   const nodes = inv?.node || [];
   const down = new Set(nodes.filter((n) => proxmoxStatus(hass, n) !== "online").map((n) => n.id));
-  const guests = [...(inv?.vm || []), ...(inv?.container || [])].filter((g) => !down.has(g.node) && proxmoxStatus(hass, g) === "unavailable");
+  const guests = [...proxmoxShown(hass, inv, "vm"), ...proxmoxShown(hass, inv, "container")].filter((g) => !down.has(g.node) && proxmoxStatus(hass, g) === "unavailable");
   return down.size + guests.length;
 };
 
