@@ -32,7 +32,7 @@ function haPanelContrast(el, hass) {
 
 export class ProxmoxPanel extends HTMLElement {
   static STYLE = `${PROXMOX_SHARED_STYLE}
-    :host { display:block; min-height:100%; background:var(--primary-background-color); color:var(--primary-text-color);
+    :host { display:block; min-height:100%; background:transparent; color:var(--primary-text-color);
             ${PROXMOX_VARS} }
     /* The top bar: the cards' illustrated header across the page (server-room wall, rack, ground strip), the round
        Proxmox icon in the worst state's colour, the title and its status pill, the round frosted buttons at the right. */
