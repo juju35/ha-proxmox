@@ -102,23 +102,21 @@ def instance_choices(inventory: dict[str, Any]) -> list[dict[str, str]]:
 def visible_instances(inventory: dict[str, Any], hidden: list[str]) -> dict[str, Any]:
     """The inventory without the hidden config entries (instances) and everything they bring.
 
-    An entry brings its own node devices: a node only a hidden entry sees goes, and so do its machines, containers,
-    storage, disks and datastores, whichever entry reports them.
+    An item goes when every entry that reports it is hidden (an object two entries report is one item since the
+    duplicates are dropped, and it stays while one of them is ticked); a node that goes takes its machines, containers,
+    storage, disks and datastores with it, whichever entry reports them.
     """
     if not hidden:
         return inventory
     names = set(hidden)
-    ids = {node["id"] for node in inventory.get("node", []) if node.get("entry_id") in names}
-    out = {
-        **inventory,
-        "node": [node for node in inventory.get("node", []) if node.get("entry_id") not in names],
-    }
+
+    def hidden_item(item: dict[str, Any]) -> bool:
+        return set(item.get("entry_ids") or [item.get("entry_id")]) <= names
+
+    ids = {node["id"] for node in inventory.get("node", []) if hidden_item(node)}
+    out = {**inventory, "node": [node for node in inventory.get("node", []) if node["id"] not in ids]}
     for kind in NODE_CHILDREN:
-        out[kind] = [
-            item
-            for item in inventory.get(kind, [])
-            if item.get("entry_id") not in names and item.get("node") not in ids
-        ]
+        out[kind] = [item for item in inventory.get(kind, []) if not hidden_item(item) and item.get("node") not in ids]
     return out
 
 

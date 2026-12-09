@@ -193,6 +193,19 @@ def test_instance_choices_and_visible_instances():
     assert out["container"] == [] and out["storage"] == [out["storage"][0]] and out["disk"] == []
     assert out["pbs"] == []  # a PBS server the hidden instance brings goes with it
     assert len(inventory["node"]) == 2  # the cached inventory is left untouched
+    # A node two entries report (merged into one item) stays while one of them is ticked, with its machines
+    shared = {
+        **inventory,
+        "node": [{"id": "n1", "entry_id": "e1", "entry_ids": ["e1", "e3"], "key": "node/pve", "name": "pve"}],
+        "vm": [{"id": "v1", "node": "n1", "entry_id": "e3", "entry_ids": ["e3"]}],
+        "container": [],
+        "storage": [],
+        "pbs": [],
+    }
+    out = visible_instances(shared, ["e1"])
+    assert [n["id"] for n in out["node"]] == ["n1"] and [v["id"] for v in out["vm"]] == ["v1"]
+    out = visible_instances(shared, ["e1", "e3"])
+    assert out["node"] == [] and out["vm"] == []
 
 
 def _item(item_id, node: str | None = "n1", entities=None, disabled=None):

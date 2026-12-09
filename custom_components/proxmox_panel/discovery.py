@@ -344,6 +344,8 @@ class Item:
     source: str = "proxmoxve"  # "proxmoxve" or "sensors" (Proxmox Extended Sensors)
     entities: dict[str, str] = field(default_factory=dict)
     disabled: list[str] = field(default_factory=list)
+    # Every config entry that reports this object: its own, plus those whose copy was merged into it
+    entry_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -442,10 +444,18 @@ def _drop_duplicates(inventory: Inventory) -> None:
     for kind in ("node", "vm", "container", "storage"):
         items = getattr(inventory, kind)
         kept: dict[tuple, Item] = {}
+        reporters: dict[tuple, list[str]] = {}
         for item in items:
             key = _duplicate_key(item, node_keys)
-            if key is not None and (key not in kept or len(item.entities) > len(kept[key].entities)):
+            if key is None:
+                continue
+            reporters.setdefault(key, []).append(item.entry_id)
+            if key not in kept or len(item.entities) > len(kept[key].entities):
                 kept[key] = item
+        # The copy that stays answers for every entry that reported it (the Visible instances setting keeps it as
+        # long as one of them is ticked).
+        for key, item in kept.items():
+            item.entry_ids = list(dict.fromkeys(reporters[key]))
         if kind == "node":
             node_survivors = {
                 item.id: kept[key].id

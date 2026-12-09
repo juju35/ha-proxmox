@@ -208,6 +208,9 @@ async def test_inventory_drops_what_a_second_entry_duplicates(hass: HomeAssistan
     assert [c["key"] for c in inv["container"]] == ["101"] and inv["container"][0]["node"] == node.id
     assert [s["key"] for s in inv["storage"]] == ["local-lvm"]
     assert set(inv["vm"][0]["entities"]) == {"cpu", "memory"}
+    # The copy that stays knows every entry that reported it
+    assert inv["node"][0]["entry_ids"] == [builtin.entry_id, custom.entry_id]
+    assert inv["container"][0]["entry_ids"] == [builtin.entry_id, custom.entry_id]
 
 
 async def test_inventory_keeps_the_same_object_of_two_hosts_apart(hass: HomeAssistant):
