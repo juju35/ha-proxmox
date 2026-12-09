@@ -90,6 +90,8 @@
   "s_show_history_hint": "As curvas por trás dos anéis de CPU e RAM dos nós.",
   "s_visible_nodes": "Nós visíveis",
   "s_visible_nodes_hint": "Um nó desmarcado fica oculto com as suas máquinas, contentores e armazenamentos, e é excluído dos alertas e do contador da barra lateral. As suas entidades continuam no Home Assistant.",
+  "s_visible_instances": "Instâncias visíveis",
+  "s_visible_instances_hint": "Uma instância desmarcada fica oculta com tudo o que reporta: os seus nós e as suas máquinas, contentores, armazenamento, discos e datastores que nenhuma outra instância vê. As suas entidades permanecem no Home Assistant.",
   "save": "Guardar",
   "saved": "Guardado.",
   "c_no_integration": "Adicione a integração Proxmox Panel: os cartões Proxmox leem a integração Proxmox VE através dela.",

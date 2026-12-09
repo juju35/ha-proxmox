@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 - 2026-12-09
+
+### Features
+- Panel: Visible instances setting — untick a whole Proxmox integration entry (Proxmox VE or Proxmox Extended Sensors) to hide it from every tab with its nodes, machines, containers, storage, disks and datastores, and leave it out of the sidebar count, so a second server you keep only for backups can be switched off in one go instead of node by node; an object two entries report stays visible as long as one of them is ticked, two entries that share a title are told apart by their integration, the list only shows up when more than one entry is set up, and the entities stay in Home Assistant
+
+## 1.10.1 - 2026-12-09
+
+### Fixes
+- Panel: one entry per object even when two Proxmox entries point at the same server — a node, a machine, a container, a storage or a disk reported by both entries showed up twice, the second copy with no entity at all; the panel now keeps the copy that carries the entities and lists an object of the losing entry under the node that stayed, and it ignores the node prefix a custom storage key carries (`pve1/local-lvm` matching `local-lvm`)
+
 ## 1.10.0 - 2026-12-08
 
 ### Features

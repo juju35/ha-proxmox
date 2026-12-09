@@ -17,13 +17,13 @@ PROXMOX = "proxmoxve"
 PROXMOX_CUSTOM = "proxmoxve_custom"
 
 
-def _device(hass, entry, identifier, name, via=None):
+def _device(hass, entry, identifier, name, via=None, url: str | None = "https://192.168.1.10:8006/"):
     registry = dr.async_get(hass)
     device = registry.async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(entry.domain, f"{entry.entry_id}_{identifier}")},
         name=name,
-        configuration_url="https://192.168.1.10:8006/",
+        configuration_url=url,
     )
     # The node it belongs to (async_get_or_create only takes via_device_id since Home Assistant 2026.10)
     return registry.async_update_device(device.id, via_device_id=via.id) if via else device
@@ -174,6 +174,61 @@ async def test_inventory_custom_integration(hass: HomeAssistant, integration: st
     assert set(inv["vm"][0]["entities"]) == {"cpu", "status"} and inv["vm"][0]["node"] == node.id
     assert list(inv["container"][0]["entities"]) == ["start"]
     assert list(inv["storage"][0]["entities"]) == ["used_pct"]
+
+
+async def test_inventory_drops_what_a_second_entry_duplicates(hass: HomeAssistant):
+    """Two entries on the same Proxmox (the built-in one and the custom one) list the same objects once (#32)."""
+    builtin = MockConfigEntry(domain=PROXMOX, title="192.168.1.10", state=ConfigEntryState.LOADED)
+    builtin.add_to_hass(hass)
+    custom = MockConfigEntry(domain=PROXMOX_CUSTOM, title="192.168.1.10 (8006)", state=ConfigEntryState.LOADED)
+    custom.add_to_hass(hass)
+    node = _device(hass, builtin, "node_node/pve1", "pve1")
+    for unique in ("node/pve1_node_cpu", "node/pve1_node_memory_percentage"):
+        _entity(hass, builtin, node, "sensor", unique)
+    vm = _device(hass, builtin, "vm_100", "homeassistant", via=node)
+    _entity(hass, builtin, vm, "sensor", "100_vm_cpu")
+    _entity(hass, builtin, vm, "sensor", "100_vm_memory")
+    storage = _device(hass, builtin, "storage_local-lvm", "Storage (local-lvm)", via=node)
+    _entity(hass, builtin, storage, "sensor", "pve1_local-lvm_storage_used_percentage")
+    # The custom integration, on the same URL: same node, vmid and storage, but its entities are disabled
+    custom_node = _device(hass, custom, "NODE_pve1", "Node pve1")
+    _entity(hass, custom, custom_node, "sensor", "pve1_cpu")
+    custom_vm = _device(hass, custom, "QEMU_100", "homeassistant", via=custom_node)
+    _entity(hass, custom, custom_vm, "sensor", "100_cpu", disabled=True)
+    custom_storage = _device(hass, custom, "STORAGE_pve1/local-lvm", "Storage pve1/local-lvm", via=custom_node)
+    _entity(hass, custom, custom_storage, "sensor", "local-lvm_disk_used_perc", disabled=True)
+    # A container whose only reporting entity is the custom one: it stays, under the node that stays
+    _device(hass, builtin, "container_101", "hermesagent", via=node)
+    custom_ct = _device(hass, custom, "LXC_101", "hermesagent", via=custom_node)
+    _entity(hass, custom, custom_ct, "sensor", "101_status")
+
+    inv = async_inventory(hass).as_dict()
+    assert [n["key"] for n in inv["node"]] == ["node/pve1"]
+    assert [v["key"] for v in inv["vm"]] == ["100"] and inv["vm"][0]["node"] == node.id
+    assert [c["key"] for c in inv["container"]] == ["101"] and inv["container"][0]["node"] == node.id
+    assert [s["key"] for s in inv["storage"]] == ["local-lvm"]
+    assert set(inv["vm"][0]["entities"]) == {"cpu", "memory"}
+    # The copy that stays knows every entry that reported it
+    assert inv["node"][0]["entry_ids"] == [builtin.entry_id, custom.entry_id]
+    assert inv["container"][0]["entry_ids"] == [builtin.entry_id, custom.entry_id]
+
+
+async def test_inventory_keeps_the_same_object_of_two_hosts_apart(hass: HomeAssistant):
+    """The same node name, vmid or storage name on two Proxmox hosts are two objects."""
+    first = MockConfigEntry(domain=PROXMOX, title="192.168.1.10", state=ConfigEntryState.LOADED)
+    first.add_to_hass(hass)
+    second = MockConfigEntry(domain=PROXMOX, title="192.168.1.11", state=ConfigEntryState.LOADED)
+    second.add_to_hass(hass)
+    node_a = _device(hass, first, "node_node/pve1", "pve1", url="https://192.168.1.10:8006/")
+    node_b = _device(hass, second, "node_node/pve1", "pve1", url="https://192.168.1.11:8006/")
+    _entity(hass, first, node_a, "sensor", "node/pve1_node_cpu")
+    _entity(hass, second, node_b, "sensor", "node/pve1_node_cpu")
+    # An item without a URL cannot be told from another entry's: it is kept
+    _device(hass, second, "vm_101", "win11", via=node_b, url=None)
+
+    inv = async_inventory(hass).as_dict()
+    assert len(inv["node"]) == 2
+    assert [v["key"] for v in inv["vm"]] == ["101"]
 
 
 async def test_inventory_cached_until_something_changes(hass: HomeAssistant):

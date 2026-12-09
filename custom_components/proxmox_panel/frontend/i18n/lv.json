@@ -90,6 +90,8 @@
   "s_show_history_hint": "Līknes aiz mezglu CPU un RAM gredzeniem.",
   "s_visible_nodes": "Redzamie mezgli",
   "s_visible_nodes_hint": "Neatzīmēts mezgls tiek paslēpts kopā ar tā mašīnām, konteineriem un krātuvēm un izslēgts no brīdinājumiem un sānjoslas skaitītāja. Tā entītijas paliek Home Assistant.",
+  "s_visible_instances": "Redzamās instances",
+  "s_visible_instances_hint": "Atzīmēta instance tiek paslēpta kopā ar visu, ko tā ziņo: tās mezgliem un to mašīnām, konteineriem, krātuvēm, diskiem un datastore, ko neredz neviena cita instance. Tās entītijas paliek Home Assistant.",
   "save": "Saglabāt",
   "saved": "Saglabāts.",
   "c_no_integration": "Pievienojiet integrāciju Proxmox Panel: Proxmox kartes caur to nolasa Proxmox VE integrāciju.",

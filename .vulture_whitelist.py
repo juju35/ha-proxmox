@@ -15,3 +15,4 @@ storage  # unused variable (custom_components/proxmox_panel/discovery.py): Inven
 disk  # unused variable (custom_components/proxmox_panel/discovery.py): Inventory field, filled through getattr
 pbs  # unused variable (custom_components/proxmox_panel/discovery.py): Inventory field, filled through getattr
 async_remove_entry  # unused function (custom_components/proxmox_panel/__init__.py)
+entry_ids  # unused variable (custom_components/proxmox_panel/discovery.py): Item field, sent through asdict and read by panel.visible_instances
