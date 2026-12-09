@@ -90,6 +90,8 @@
   "s_show_history_hint": "A csomópontok CPU- és RAM-gyűrűi mögötti görbék.",
   "s_visible_nodes": "Látható csomópontok",
   "s_visible_nodes_hint": "A ki nem jelölt csomópont a gépeivel, konténereivel és tárolóival együtt rejtve marad, és kimarad a riasztásokból és az oldalsáv számlálójából. Az entitásai megmaradnak a Home Assistantban.",
+  "s_visible_instances": "Látható példányok",
+  "s_visible_instances_hint": "A kipipálatlan példány mindennel együtt elrejtésre kerül, amit jelent: a csomópontjai és azok gépei, konténerei, tárolói, lemezei és datastore-jai, amelyeket más példány nem lát. Az entitásai a Home Assistantben maradnak.",
   "save": "Mentés",
   "saved": "Mentve.",
   "c_no_integration": "Add hozzá a Proxmox Panel integrációt: a Proxmox kártyák ezen keresztül olvassák a Proxmox VE integrációt.",

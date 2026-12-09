@@ -312,6 +312,28 @@ test("settings: Visible nodes lists every node, a ticked box per visible node; s
   assert.equal(p._dirty(), true);
 });
 
+test("settings: Visible instances lists every config entry, a ticked box per visible instance", async () => {
+  const calls = [];
+  const p = panel(calls);
+  p._inv = {
+    ...p._inv,
+    all_entries: [{ key: "abc123", name: "pve" }, { key: "def456", name: "proxmoxve" }],
+  };
+  p._settings = { ...p._settings, hidden_entries: ["def456"] };
+  const html = p._settingsHtml();
+  assert.match(html, /Visible instances/);
+  assert.match(html, /data-entry-key="abc123" checked/);
+  assert.doesNotMatch(html, /data-entry-key="def456" checked/);
+  // One instance only: nothing to choose
+  p._inv = { ...p._inv, all_entries: [{ key: "abc123", name: "pve" }] };
+  assert.doesNotMatch(p._settingsHtml(), /Visible instances/);
+  // The same list in another order is no change
+  p._draft = { hidden_entries: ["def456"] };
+  assert.equal(p._dirty(), false);
+  p._draft = { hidden_entries: [] };
+  assert.equal(p._dirty(), true);
+});
+
 test("settings: Hide unavailable and Hide disabled entities toggles; saving them reads the inventory again", async () => {
   const calls = [];
   const p = panel(calls);

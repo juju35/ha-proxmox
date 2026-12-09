@@ -26,6 +26,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_CONFIRM_ACTIONS,
+    CONF_HIDDEN_ENTRIES,
     CONF_HIDDEN_NODES,
     CONF_HIDE_DISABLED,
     DEFAULTS,
@@ -46,6 +47,7 @@ def settings(entry: ConfigEntry | None) -> dict[str, Any]:
     options = entry.options if entry else {}
     current = {key: options.get(key, default) for key, default in DEFAULTS.items()}
     current[CONF_HIDDEN_NODES] = list(current[CONF_HIDDEN_NODES] or [])
+    current[CONF_HIDDEN_ENTRIES] = list(current[CONF_HIDDEN_ENTRIES] or [])
     return current
 
 
@@ -76,6 +78,47 @@ def visible_inventory(inventory: dict[str, Any], hidden: list[str]) -> dict[str,
     out = {**inventory, "node": [node for node in inventory.get("node", []) if node["id"] not in ids]}
     for kind in NODE_CHILDREN:
         out[kind] = [item for item in inventory.get(kind, []) if item.get("node") not in ids]
+    return out
+
+
+def instance_choices(inventory: dict[str, Any]) -> list[dict[str, str]]:
+    """Every config entry (instance) once by its title, for the Visible instances setting: the Proxmox VE entries and
+    the Proxmox Extended Sensors ones, told apart by their integration when they share a title."""
+    choices: list[dict[str, str]] = []
+    seen: set[str] = set()
+    entries = inventory.get("entries", [])
+    titles = [entry["title"] for entry in entries]
+    for entry in entries:
+        if entry["entry_id"] in seen:
+            continue
+        seen.add(entry["entry_id"])
+        name = entry["title"]
+        if titles.count(name) > 1:
+            name = f"{name} ({entry.get('source') or entry.get('domain') or DOMAIN})"
+        choices.append({"key": entry["entry_id"], "name": name})
+    return choices
+
+
+def visible_instances(inventory: dict[str, Any], hidden: list[str]) -> dict[str, Any]:
+    """The inventory without the hidden config entries (instances) and everything they bring.
+
+    An entry brings its own node devices: a node only a hidden entry sees goes, and so do its machines, containers,
+    storage, disks and datastores, whichever entry reports them.
+    """
+    if not hidden:
+        return inventory
+    names = set(hidden)
+    ids = {node["id"] for node in inventory.get("node", []) if node.get("entry_id") in names}
+    out = {
+        **inventory,
+        "node": [node for node in inventory.get("node", []) if node.get("entry_id") not in names],
+    }
+    for kind in NODE_CHILDREN:
+        out[kind] = [
+            item
+            for item in inventory.get(kind, [])
+            if item.get("entry_id") not in names and item.get("node") not in ids
+        ]
     return out
 
 
@@ -193,12 +236,14 @@ def async_register_commands(hass: HomeAssistant) -> None:
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     current = settings(_entry(hass))
     inventory = cached_inventory(hass)
-    shown = filtered_inventory(visible_inventory(inventory, current[CONF_HIDDEN_NODES]), current)
+    kept = visible_inventory(inventory, current[CONF_HIDDEN_NODES])
+    shown = filtered_inventory(visible_instances(kept, current[CONF_HIDDEN_ENTRIES]), current)
     connection.send_result(
         msg["id"],
         {
             **shown,
             "all_nodes": node_choices(inventory),
+            "all_entries": instance_choices(inventory),
             "settings": current,
         },
     )
@@ -221,8 +266,9 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/update_settings",
-        **{vol.Optional(key): bool for key in DEFAULTS if key != CONF_HIDDEN_NODES},
+        **{vol.Optional(key): bool for key in DEFAULTS if key not in (CONF_HIDDEN_NODES, CONF_HIDDEN_ENTRIES)},
         vol.Optional(CONF_HIDDEN_NODES): [str],
+        vol.Optional(CONF_HIDDEN_ENTRIES): [str],
     }
 )
 @websocket_api.require_admin

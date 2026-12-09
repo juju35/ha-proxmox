@@ -160,6 +160,41 @@ def test_visible_inventory_hides_nodes_and_their_children():
     ]
 
 
+def test_instance_choices_and_visible_instances():
+    from custom_components.proxmox_panel.panel import instance_choices, visible_instances
+
+    inventory = {
+        "configured": True,
+        "entries": [
+            {"entry_id": "e1", "title": "pve", "domain": "proxmoxve"},
+            {"entry_id": "e2", "title": "pve", "domain": "proxmox_panel", "source": "sensors"},
+            {"entry_id": "e3", "title": "pvebakup", "domain": "proxmoxve"},
+        ],
+        "node": [
+            {"id": "n1", "entry_id": "e1", "key": "node/production", "name": "production"},
+            {"id": "n2", "entry_id": "e3", "key": "node/pvebakup", "name": "pvebakup"},
+        ],
+        "vm": [{"id": "v1", "node": "n1", "entry_id": "e1"}, {"id": "v2", "node": "n2", "entry_id": "e3"}],
+        "container": [{"id": "c1", "node": "n2", "entry_id": "e3"}],
+        "storage": [{"id": "s1", "node": "n1", "entry_id": "e1"}, {"id": "s2", "node": "n2", "entry_id": "e3"}],
+        "disk": [],
+        "pbs": [{"id": "p1", "node": None, "entry_id": "e3"}],
+    }
+    # Same title on two integrations: told apart by the integration
+    assert instance_choices(inventory) == [
+        {"key": "e1", "name": "pve (proxmoxve)"},
+        {"key": "e2", "name": "pve (sensors)"},
+        {"key": "e3", "name": "pvebakup"},
+    ]
+    assert visible_instances(inventory, []) is inventory
+    out = visible_instances(inventory, ["e3"])
+    assert [n["id"] for n in out["node"]] == ["n1"]
+    assert [i["id"] for i in out["vm"]] == ["v1"]
+    assert out["container"] == [] and out["storage"] == [out["storage"][0]] and out["disk"] == []
+    assert out["pbs"] == []  # a PBS server the hidden instance brings goes with it
+    assert len(inventory["node"]) == 2  # the cached inventory is left untouched
+
+
 def _item(item_id, node: str | None = "n1", entities=None, disabled=None):
     return {"id": item_id, "node": node, "entities": entities or {}, "disabled": disabled or []}
 

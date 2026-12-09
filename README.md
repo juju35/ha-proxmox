@@ -107,6 +107,7 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 | Hide disabled entities | off | The same, for the items whose entities are all disabled in Home Assistant (buttons not counted) |
 | Show 24 h history | on | Off: the nodes' CPU and RAM rings are drawn without their 24-hour curves, and no history is fetched |
 | Visible nodes | every node | With several nodes, one box per node: an unticked node is hidden from every tab with its machines, containers, storage, disks and datastores, and left out of the top bar's state, the offline warnings and the sidebar count — handy for a backup server powered on now and then. Its entities stay in Home Assistant, and the cards still show it when you pick it |
+| Visible instances | every instance | With more than one Proxmox integration (a second Proxmox VE server, Proxmox Extended Sensors), one box per instance: an unticked instance is hidden from every tab with its nodes, machines, containers, storage, disks and datastores, and left out of the sidebar count — switching off a whole server in one go. An entry two instances both report stays as long as one of them is ticked; two entries with the same title are told apart by their integration. The entities stay in Home Assistant |
 
 ## Cards
 

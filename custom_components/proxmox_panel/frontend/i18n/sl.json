@@ -90,6 +90,8 @@
   "s_show_history_hint": "Krivulje za obroči CPU in RAM vozlišč.",
   "s_visible_nodes": "Vidna vozlišča",
   "s_visible_nodes_hint": "Neoznačeno vozlišče je skrito skupaj s svojimi stroji, vsebniki in shrambami ter izpuščeno iz opozoril in števca v stranski vrstici. Njegove entitete ostanejo v Home Assistant.",
+  "s_visible_instances": "Vidni primerki",
+  "s_visible_instances_hint": "Odkljukani primerek se skrije z vsem, kar poroča: svoja vozlišča in njihove stroje, vsebnike, shrambe, diske in datastore, ki jih ne vidi noben drug primerek. Njegove entitete ostanejo v Home Assistant.",
   "save": "Shrani",
   "saved": "Shranjeno.",
   "c_no_integration": "Dodajte integracijo Proxmox Panel: kartice Proxmox prek nje berejo integracijo Proxmox VE.",

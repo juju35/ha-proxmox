@@ -90,6 +90,8 @@
   "s_show_history_hint": "Curbele din spatele inelelor CPU și RAM ale nodurilor.",
   "s_visible_nodes": "Noduri vizibile",
   "s_visible_nodes_hint": "Un nod nebifat este ascuns împreună cu mașinile, containerele și stocările sale și exclus din alerte și din contorul barei laterale. Entitățile sale rămân în Home Assistant.",
+  "s_visible_instances": "Instanțe vizibile",
+  "s_visible_instances_hint": "O instanță nebifată este ascunsă împreună cu tot ce raportează: nodurile ei și mașinile, containerele, stocarea, discurile și datastore-urile lor pe care nu le vede nicio altă instanță. Entitățile ei rămân în Home Assistant.",
   "save": "Salvează",
   "saved": "Salvat.",
   "c_no_integration": "Adaugă integrarea Proxmox Panel: cardurile Proxmox citesc integrarea Proxmox VE prin ea.",

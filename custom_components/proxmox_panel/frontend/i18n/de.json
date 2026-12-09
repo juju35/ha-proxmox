@@ -90,6 +90,8 @@
   "s_show_history_hint": "Die Kurven hinter den CPU- und RAM-Ringen der Knoten.",
   "s_visible_nodes": "Sichtbare Knoten",
   "s_visible_nodes_hint": "Ein nicht angehakter Knoten wird mit seinen Maschinen, Containern und Speichern ausgeblendet und aus den Warnungen und dem Zähler der Seitenleiste ausgenommen. Seine Entitäten bleiben in Home Assistant.",
+  "s_visible_instances": "Sichtbare Instanzen",
+  "s_visible_instances_hint": "Eine abgewählte Instanz wird mit allem ausgeblendet, was sie meldet: ihre Knoten und deren Maschinen, Container, Speicher, Datenträger und Datastores, die keine andere Instanz sieht. Ihre Entitäten bleiben in Home Assistant.",
   "save": "Speichern",
   "saved": "Gespeichert.",
   "c_no_integration": "Füge die Integration Proxmox Panel hinzu: Die Proxmox-Karten lesen die Proxmox-VE-Integration über sie.",

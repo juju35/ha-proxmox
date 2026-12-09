@@ -90,6 +90,8 @@
   "s_show_history_hint": "Krzywe za pierścieniami CPU i RAM węzłów.",
   "s_visible_nodes": "Widoczne węzły",
   "s_visible_nodes_hint": "Odznaczony węzeł jest ukryty wraz z maszynami, kontenerami i magazynami oraz pomijany w alertach i liczniku na pasku bocznym. Jego encje pozostają w Home Assistant.",
+  "s_visible_instances": "Widoczne instancje",
+  "s_visible_instances_hint": "Odznaczona instancja jest ukrywana wraz ze wszystkim, co zgłasza: jej węzłami oraz ich maszynami, kontenerami, magazynami, dyskami i datastore’ami, których nie widzi żadna inna instancja. Jej encje pozostają w Home Assistant.",
   "save": "Zapisz",
   "saved": "Zapisano.",
   "c_no_integration": "Dodaj integrację Proxmox Panel: karty Proxmox odczytują przez nią integrację Proxmox VE.",

@@ -90,6 +90,8 @@
   "s_show_history_hint": "De curves achter de CPU- en RAM-ringen van de nodes.",
   "s_visible_nodes": "Zichtbare nodes",
   "s_visible_nodes_hint": "Een niet-aangevinkte node wordt verborgen met zijn machines, containers en opslag, en telt niet mee in de waarschuwingen en de teller in de zijbalk. Zijn entiteiten blijven in Home Assistant.",
+  "s_visible_instances": "Zichtbare instanties",
+  "s_visible_instances_hint": "Een niet-aangevinkte instantie wordt verborgen met alles wat zij meldt: haar nodes en hun machines, containers, opslag, schijven en datastores die geen andere instantie ziet. Haar entiteiten blijven in Home Assistant.",
   "save": "Opslaan",
   "saved": "Opgeslagen.",
   "c_no_integration": "Voeg de integratie Proxmox Panel toe: de Proxmox-kaarten lezen de Proxmox VE-integratie via haar.",

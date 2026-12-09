@@ -934,15 +934,10 @@ export class ProxmoxPanel extends HTMLElement {
     const toggle = (key, label) => `<label class="toggle"><div><span>${esc(this._t(label))}</span><small>${esc(this._t(`${label}_hint`))}</small></div>
         <input type="checkbox" data-key="${key}"${this._value(key) ? " checked" : ""}></label>`;
     const changed = this._dirty();
-    // Visible nodes (#50): one box per node name, ticked when shown; the hidden ones are kept by name
-    const hidden = new Set(this._value("hidden_nodes") || []);
-    const nodes = (this._inv?.all_nodes || []).map(
-      (n) => `<label class="toggle"><div><span>${esc(n.name)}</span></div>
-        <input type="checkbox" data-node-key="${esc(n.key)}"${hidden.has(n.key) ? "" : " checked"}></label>`,
-    );
-    const visible = nodes.length > 1
-      ? `<div class="toggle nodes-head"><div><span>${esc(this._t("s_visible_nodes"))}</span><small>${esc(this._t("s_visible_nodes_hint"))}</small></div></div>${nodes.join("")}`
-      : "";
+    // Visible nodes (#50) and instances: one box per node name or config entry, ticked when shown; the hidden ones
+    // are kept by name or entry id. Nothing to choose before there are two.
+    const visible = this._choices("node", this._inv?.all_nodes, this._value("hidden_nodes"), "s_visible_nodes");
+    const entryList = this._choices("entry", this._inv?.all_entries, this._value("hidden_entries"), "s_visible_instances");
     return `<div class="box form">
         ${toggle("show_stopped", "s_show_stopped")}
         ${toggle("confirm_actions", "s_confirm")}
@@ -951,8 +946,23 @@ export class ProxmoxPanel extends HTMLElement {
         ${toggle("hide_disabled", "s_hide_disabled")}
         ${toggle("show_history", "s_show_history")}
         ${visible}
+        ${entryList}
         <div class="bar-save"><button class="act" data-action="save"${changed ? "" : " disabled"}>${esc(this._t("save"))}</button>
           ${this._saved ? `<span class="note good" role="status">${esc(this._t("saved"))}</span>` : ""}</div></div>`;
+  }
+
+  /** A checklist for the settings: a heading and one box per choice, ticked when shown, the hidden ones held in a set. */
+  _choices(attr, choices, hidden, label) {
+    const items = choices || [];
+    if (items.length < 2) return "";
+    const esc = proxmoxPanelEsc;
+    const off = new Set(hidden || []);
+    const boxes = items.map(
+      (item) => `<label class="toggle"><div><span>${esc(item.name)}</span></div>
+        <input type="checkbox" data-${attr}-key="${esc(item.key)}"${off.has(item.key) ? "" : " checked"}></label>`,
+    );
+    const hint = esc(this._t(`${label}_hint`));
+    return `<div class="toggle nodes-head"><div><span>${esc(this._t(label))}</span><small>${hint}</small></div></div>${boxes.join("")}`;
   }
 
   _bindSettings(host) {
@@ -962,12 +972,14 @@ export class ProxmoxPanel extends HTMLElement {
         this._edited(host);
       });
     }
-    for (const input of host.querySelectorAll("input[data-node-key]")) {
+    for (const input of host.querySelectorAll("input[data-node-key], input[data-entry-key]")) {
       input.addEventListener("change", () => {
-        const hidden = new Set(this._value("hidden_nodes") || []);
-        if (input.checked) hidden.delete(input.dataset.nodeKey);
-        else hidden.add(input.dataset.nodeKey);
-        this._draft.hidden_nodes = [...hidden].sort();
+        const key = input.dataset.nodeKey ? "hidden_nodes" : "hidden_entries";
+        const hidden = new Set(this._value(key) || []);
+        const value = input.dataset.nodeKey || input.dataset.entryKey;
+        if (input.checked) hidden.delete(value);
+        else hidden.add(value);
+        this._draft[key] = [...hidden].sort();
         this._edited(host);
       });
     }
@@ -990,6 +1002,8 @@ export class ProxmoxPanel extends HTMLElement {
   async _save() {
     try {
       const nodesChanged = "hidden_nodes" in this._draft;
+      // The hidden instances are left out by the integration, like the hidden nodes
+      const entriesChanged = "hidden_entries" in this._draft;
       // The disabled items are left out by the integration (the unavailable ones by the panel, from the live states)
       const shownChanged = "hide_disabled" in this._draft;
       const res = await this._hass.callWS({ type: "proxmox_panel/update_settings", ...this._draft });
@@ -1000,7 +1014,7 @@ export class ProxmoxPanel extends HTMLElement {
         this._saved = true;
         // The hidden nodes and the disabled machines and storages are left out by the integration: the inventory,
         // read again
-        if (nodesChanged || shownChanged) {
+        if (nodesChanged || entriesChanged || shownChanged) {
           this._node = "";
           await this._load();
         }
