@@ -30,6 +30,20 @@ function haPanelContrast(el, hass) {
   }
 }
 
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+const proxmoxTextWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
+
 export class ProxmoxPanel extends HTMLElement {
   static STYLE = `${PROXMOX_SHARED_STYLE}
     :host { display:block; min-height:100%; background:transparent; color:var(--primary-text-color);
@@ -514,7 +528,8 @@ export class ProxmoxPanel extends HTMLElement {
     const row = this.shadowRoot.querySelector?.(".trow");
     if (!row?.getClientRects?.().length) return;
     row.classList.remove("dot-only");
-    if (row.scrollWidth > row.clientWidth + 0.5 || row.querySelector(".n")?.scrollWidth > row.querySelector(".n")?.clientWidth + 0.5) row.classList.add("dot-only");
+    const name = row.querySelector(".n");
+    if (row.scrollWidth > row.clientWidth + 0.5 || (name && proxmoxTextWidth(name) > name.getBoundingClientRect().width + 0.05)) row.classList.add("dot-only");
   }
 
   /** The refresh button: the inventory read again (machines added or removed in Proxmox VE), the icon turning meanwhile. */
