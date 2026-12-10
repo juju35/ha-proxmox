@@ -137,7 +137,8 @@ export class ProxmoxBaseCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === "function") {
       this._resize ??= new ResizeObserver((entries) => {
-        const w = Math.round(entries.at(-1).contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        const w = entries.at(-1).contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
@@ -267,7 +268,7 @@ export class ProxmoxBaseCard extends HTMLElement {
           w = Math.max(name.scrollWidth, range.getBoundingClientRect().width) + gap;
         }
         for (const g of groups.slice(0, n)) w += g.getBoundingClientRect().width + gap;
-        return w - gap <= t.getBoundingClientRect().width + 0.5;
+        return w - gap <= t.getBoundingClientRect().width + 0.05;
       };
       const place = () => {
         if (fits(groups.length)) return;
