@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4 - 2026-12-10
+
+### Fixes
+- Buttons follow the ha-* charter in the cards and the panel: an outline on a see-through face, the main action with an accent outline and its icon in the accent, the neutral ones (Cancel among them) with a grey outline, the dangerous ones in red; hover tints the face lightly. Text buttons get the 18 px radius.
+
 ## 1.11.3 - 2026-12-10
 
 ### Fixes

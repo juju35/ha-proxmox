@@ -560,15 +560,20 @@ export const PROXMOX_SHARED_STYLE = `
   .pill.warn { color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)); background:color-mix(in srgb, var(--tone-warn) 15%, transparent); }
   .pill.bad { color:color-mix(in srgb, var(--tone-bad) 50%, var(--primary-text-color)); background:color-mix(in srgb, var(--tone-bad) 15%, transparent); }
   button.pill { border:0; font-family:inherit; cursor:pointer; }
+  /* No filled button (ha-* charter): an outline on a see-through face. The plain .act is a block's main action (accent
+     outline, icon in the accent), .quiet the neutral ones, .bad the dangerous ones (the same in red). */
   .act { display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font:inherit; font-size:13px; font-weight:500;
-         padding:6px 12px; border-radius:16px; color:var(--px-accent); background:none; white-space:nowrap;
-         border:1px solid color-mix(in srgb, var(--px-accent) 50%, transparent); }
-  .act .i { width:16px; height:16px; }
+         padding:6px 12px; border-radius:18px; background:transparent; white-space:nowrap;
+         border:1px solid color-mix(in srgb, var(--px-accent) 60%, transparent);
+         color:color-mix(in srgb, var(--px-accent) 40%, var(--primary-text-color, #212121)); }
+  .act .i { width:16px; height:16px; color:var(--px-accent); }
   a.act { text-decoration:none; }
-  .act:hover:not([disabled]) { background:color-mix(in srgb, var(--px-accent) 12%, transparent); }
-  .act.quiet { color:var(--secondary-text-color); border-color:var(--divider-color, rgba(127,127,127,.3)); }
-  .act.quiet:hover:not([disabled]) { background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
-  .act.bad { color:color-mix(in srgb, var(--tone-bad) 50%, var(--primary-text-color)); border-color:color-mix(in srgb, var(--tone-bad) 45%, transparent); }
+  .act:hover:not([disabled]) { background:color-mix(in srgb, var(--px-accent) 8%, transparent); border-color:color-mix(in srgb, var(--px-accent) 40%, transparent); }
+  .act.quiet { color:var(--primary-text-color); border-color:color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .act.quiet .i { color:inherit; }
+  .act.bad { color:color-mix(in srgb, var(--tone-bad) 40%, var(--primary-text-color, #212121)); border-color:color-mix(in srgb, var(--tone-bad) 60%, transparent); }
+  .act.bad .i { color:var(--tone-bad); }
+  .act.bad:hover:not([disabled]) { background:color-mix(in srgb, var(--tone-bad) 8%, transparent); border-color:color-mix(in srgb, var(--tone-bad) 40%, transparent); }
   .act.icon { padding:6px; width:32px; height:32px; box-sizing:border-box; }
   .act[disabled] { opacity:.5; cursor:default; }
   .acts { display:flex; gap:8px; flex-wrap:wrap; }
