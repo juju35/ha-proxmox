@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.4 - 2026-12-10
+
+### Fixes
+- Buttons follow the ha-* charter in the cards and the panel: an outline on a see-through face, the main action with an accent outline and its icon in the accent, the neutral ones (Cancel among them) with a grey outline, the dangerous ones in red; hover tints the face lightly. Text buttons get the 18 px radius.
+- Folded top bar: the tab pills and the round buttons look as in the other ha-* panels — a thin grey outline at rest, the selected tab and the active button outlined in the accent (1.5 px) with the icon in the accent, without a tinted fill.
+
 ## 1.11.3 - 2026-12-10
 
 ### Fixes

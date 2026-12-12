@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inventory, states } from "../scripts/mock-states.mjs";
-import { cards } from "./load.mjs";
+import { cards, common } from "./load.mjs";
 
 const inv = { ...JSON.parse(JSON.stringify(inventory)), confirm_actions: true };
 const hass = (admin = true, calls = []) => ({
@@ -451,4 +451,20 @@ test("sidebar count: the nodes down plus the machines unavailable on a node that
   const down = { ...gone, "sensor.pve1_status": { state: "offline", attributes: {} } };
   assert.equal(common.proxmoxProblems({ states: down }, inventory), 1);
   assert.equal(common.proxmoxProblems({ states }, null), 0);
+});
+
+test("charter: no filled button — an outline on a see-through face for the main, neutral and dangerous actions", () => {
+  const css = common.PROXMOX_SHARED_STYLE;
+  // Every rule that styles a button (outside of hover) leaves its face see-through.
+  for (const [, sel, body] of css.matchAll(/([^{}]*\.act\b[^{}]*)\{([^}]*)\}/g)) {
+    if (/:hover/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  const rule = (sel) => css.match(new RegExp(`(?:^|[}\\s])${sel.replace(/[.()[\]]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(rule(".act"), /border-radius:18px/);
+  assert.match(rule(".act"), /border:1px solid color-mix\(in srgb, var\(--px-accent\) 60%, transparent\)/);
+  assert.match(rule(".act.quiet"), /border-color:color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(rule(".act.bad"), /border-color:color-mix\(in srgb, var\(--tone-bad\) 60%, transparent\)/);
+  assert.match(rule(".act:hover:not([disabled])"), /8%, transparent\)/);
 });
