@@ -17,7 +17,7 @@ custom_components/proxmox_panel/
 │                    # entities matched by the end of their unique id (SLOTS), disabled ones reported
 ├── panel.py         # panel_custom registration and proxmox_panel/* WebSocket commands (cards: every user)
 ├── translations/    # Config flow strings, 22 languages
-├── brand/           # Integration icon (Proxmox logo on an orange tile, server badge)
+├── brand/           # Integration icon (white Proxmox logo on the slate tile of the Homelab & network family, VM badge)
 └── frontend/        # proxmox-common.js (shared ES module: strings, icons, formatting, rings; served without cache),
                      # proxmox-panel.js (6 tabs), proxmox-cards.js (4 cards + editors, a dashboard resource),
                      # i18n/<lang>.json (21 languages, on demand), proxmox-icons.js (icon set proxmox_panel:logo)
