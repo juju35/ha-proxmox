@@ -119,6 +119,8 @@ SLOTS: dict[str, dict[str, dict[str, str]]] = {
     },
 }
 KINDS = tuple(SLOTS)
+# The description keys of the built-in integration's storage entities, that end their unique ids.
+_STORAGE_KEYS = tuple(key for keys in SLOTS["storage"].values() for key in keys)
 
 # The custom integration's kinds (upper case in its identifiers) and description keys, matched exactly once the
 # ``<entry>_<resource>_`` prefix of the unique id is removed.
@@ -413,10 +415,14 @@ def custom_slot_of(entry_id: str, kind: str, key: str, domain: str, unique_id: s
 
 def storage_node_of(entry_id: str, storage: str, unique_id: str) -> str | None:
     """The node of a storage entity of the built-in integration, from its unique id
-    ``<entry>_<node>_<storage>_<key>``, or None when the unique id is not spelled that way."""
+    ``<entry>_<node>_<storage>_<key>`` (``<key>`` one of its storage descriptions), or None when the unique id is not
+    spelled that way."""
     tail = unique_id.removeprefix(f"{entry_id}_")
-    node, sep, _ = tail.partition(f"_{storage}_")
-    return node if sep and node else None
+    for key in sorted(_STORAGE_KEYS, key=len, reverse=True):
+        end = f"_{storage}_{key}"
+        if tail.endswith(end) and len(tail) > len(end):
+            return tail[: -len(end)]
+    return None
 
 
 def _split_storage(entry_id: str, nodes: list[Item], pending: list[tuple[Item, dict[str, Item]]]) -> list[Item]:
@@ -429,7 +435,11 @@ def _split_storage(entry_id: str, nodes: list[Item], pending: list[tuple[Item, d
         for name, copy in sorted(per_node.items()):
             copy.node = node_ids.get(name, item.node)
             if copy.url and len(per_node) > 1:
-                copy.url = re.sub(rf"=storage/[^/]+/{re.escape(item.key)}$", f"=storage/{name}/{item.key}", copy.url)
+                copy.url = re.sub(
+                    rf"(=storage/)[^/]+(/{re.escape(item.key)})(?=$|[/:?&#])",
+                    lambda m, name=name: f"{m.group(1)}{name}{m.group(2)}",
+                    copy.url,
+                )
             # A slot shared by no unique id of this node (unexpected spelling) stays with every copy.
             for slot, entity_id in item.entities.items():
                 copy.entities.setdefault(slot, entity_id)
@@ -609,9 +619,11 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 if slot is None:
                     continue
                 target = item
-                node_name = storage_node_of(entry.entry_id, key, ent.unique_id) if kind == "storage" else None
-                if node_name and not custom:
-                    target = per_node.setdefault(node_name, replace(item, entities={}, disabled=[]))
+                node_name = (
+                    storage_node_of(entry.entry_id, key, ent.unique_id) if kind == "storage" and not custom else None
+                )
+                if node_name:
+                    target = per_node.setdefault(node_name, replace(item, entities={}, disabled=[], entry_ids=[]))
                 if ent.disabled_by is not None:
                     target.disabled.append(slot)
                 else:

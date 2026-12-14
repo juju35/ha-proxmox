@@ -266,6 +266,59 @@ def test_storage_node_of():
     assert discovery.storage_node_of("e", "disk1", "e_node2_disk1_storage_used_percentage") == "node2"
     assert discovery.storage_node_of("e", "local-lvm", "e_pve1_local-lvm_storage_active") == "pve1"
     assert discovery.storage_node_of("e", "disk1", "e_storage_used_percentage") is None
+    assert discovery.storage_node_of("e", "disk1", "e_disk1_storage_used_percentage") is None
+    # A storage named like a description key, with or without a node
+    assert discovery.storage_node_of("e", "storage", "e_pve1_storage_storage_active") == "pve1"
+    assert discovery.storage_node_of("e", "storage", "e_storage_storage_active") is None
+    # Not a storage description
+    assert discovery.storage_node_of("e", "disk1", "e_node2_disk1_something") is None
+
+
+async def test_split_storage_keeps_the_rest_of_the_link(hass: HomeAssistant):
+    """The node of a Proxmox link is swapped wherever the storage sits in it, and a link without it is kept (#63)."""
+    entry = MockConfigEntry(domain=PROXMOX, title="192.168.1.10", state=ConfigEntryState.LOADED)
+    entry.add_to_hass(hass)
+    _device(hass, entry, "node_node/node1", "node1")
+    _device(hass, entry, "node_node/node2", "node2")
+    for key, url in (
+        ("disk1", "https://192.168.1.10:8006/#v1:0:=storage/node1/disk1:4"),
+        ("disk2", "https://192.168.1.10:8006/"),
+    ):
+        storage = _device(hass, entry, f"storage_{key}", f"Storage ({key})", url=url)
+        for node in ("node1", "node2"):
+            _entity(hass, entry, storage, "sensor", f"{node}_{key}_storage_used_percentage")
+    inv = async_inventory(hass).as_dict()
+    urls = {(s["key"], s["url"]) for s in inv["storage"]}
+    assert ("disk1", "https://192.168.1.10:8006/#v1:0:=storage/node1/disk1:4") in urls
+    assert ("disk1", "https://192.168.1.10:8006/#v1:0:=storage/node2/disk1:4") in urls
+    assert [u for k, u in urls if k == "disk2"] == ["https://192.168.1.10:8006/"]
+
+
+async def test_split_storage_with_the_custom_integration_and_hidden_nodes(hass: HomeAssistant):
+    """Each copy of a cluster storage merges with the custom integration's copy of the same node, and hiding a node
+    takes only its own copy (#63)."""
+    builtin = MockConfigEntry(domain=PROXMOX, title="192.168.1.10", state=ConfigEntryState.LOADED)
+    builtin.add_to_hass(hass)
+    custom = MockConfigEntry(domain=PROXMOX_CUSTOM, title="192.168.1.10 (8006)", state=ConfigEntryState.LOADED)
+    custom.add_to_hass(hass)
+    node1 = _device(hass, builtin, "node_node/node1", "node1")
+    node2 = _device(hass, builtin, "node_node/node2", "node2")
+    storage = _device(hass, builtin, "storage_disk1", "Storage (disk1)", via=node1)
+    for node in ("node1", "node2"):
+        _entity(hass, builtin, storage, "sensor", f"{node}_disk1_storage_used_percentage")
+    for node in ("node1", "node2"):
+        custom_node = _device(hass, custom, f"NODE_{node}", f"Node {node}")
+        custom_storage = _device(hass, custom, f"STORAGE_{node}/disk1", f"Storage {node}/disk1", via=custom_node)
+        _entity(hass, custom, custom_storage, "sensor", "disk1_disk_used_perc", disabled=True)
+
+    inv = async_inventory(hass).as_dict()
+    disk1 = [s for s in inv["storage"] if s["key"].endswith("disk1")]
+    assert sorted(s["node"] for s in disk1) == sorted([node1.id, node2.id])
+    assert all(s["entry_ids"] == [builtin.entry_id, custom.entry_id] for s in disk1)
+    assert disk1[0]["entry_ids"] is not disk1[1]["entry_ids"]
+
+    shown = panel.visible_inventory(inv, ["node2"])
+    assert [s["node"] for s in shown["storage"]] == [node1.id]
 
 
 async def test_inventory_cached_until_something_changes(hass: HomeAssistant):
