@@ -22,7 +22,7 @@ kind in upper case (``<entry>_NODE_<node>``, ``<entry>_QEMU_<vmid>``, ``<entry>_
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -411,6 +411,33 @@ def custom_slot_of(entry_id: str, kind: str, key: str, domain: str, unique_id: s
     return None
 
 
+def storage_node_of(entry_id: str, storage: str, unique_id: str) -> str | None:
+    """The node of a storage entity of the built-in integration, from its unique id
+    ``<entry>_<node>_<storage>_<key>``, or None when the unique id is not spelled that way."""
+    tail = unique_id.removeprefix(f"{entry_id}_")
+    node, sep, _ = tail.partition(f"_{storage}_")
+    return node if sep and node else None
+
+
+def _split_storage(entry_id: str, nodes: list[Item], pending: list[tuple[Item, dict[str, Item]]]) -> list[Item]:
+    """One storage item per node: a storage defined at cluster level is one device of the built-in integration
+    holding the entities of every node (juju35/ha-proxmox#63). Each copy goes under the node named in its unique ids,
+    with the node in its Proxmox link; a node the inventory does not know keeps the device's own node."""
+    node_ids = {n.key.rsplit("/", 1)[-1]: n.id for n in nodes if n.entry_id == entry_id}
+    out: list[Item] = []
+    for item, per_node in pending:
+        for name, copy in sorted(per_node.items()):
+            copy.node = node_ids.get(name, item.node)
+            if copy.url and len(per_node) > 1:
+                copy.url = re.sub(rf"=storage/[^/]+/{re.escape(item.key)}$", f"=storage/{name}/{item.key}", copy.url)
+            # A slot shared by no unique id of this node (unexpected spelling) stays with every copy.
+            for slot, entity_id in item.entities.items():
+                copy.entities.setdefault(slot, entity_id)
+            copy.disabled.extend(s for s in item.disabled if s not in copy.disabled and s not in copy.entities)
+            out.append(copy)
+    return out
+
+
 def _sort_key(item: Item) -> tuple:
     if item.kind in ("vm", "container") and item.key.isdigit():
         return (0, int(item.key), item.name.lower())
@@ -536,6 +563,7 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
     inventory.configured = bool(entries)
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
+    pending_storage: list[tuple[Item, dict[str, Item]]] = []
     for entry in entries:
         inventory.entries.append(
             {
@@ -567,6 +595,9 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 node=device.via_device_id,
                 url=device.configuration_url,
             )
+            # The built-in integration puts the storages of every node that share a name on one device: their
+            # entities are told apart by the node in their unique id (juju35/ha-proxmox#63).
+            per_node: dict[str, Item] = {}
             for ent in er.async_entries_for_device(entities, device.id, include_disabled_entities=True):
                 if ent.platform != entry.domain:
                     continue
@@ -577,11 +608,20 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                 )
                 if slot is None:
                     continue
+                target = item
+                node_name = storage_node_of(entry.entry_id, key, ent.unique_id) if kind == "storage" else None
+                if node_name and not custom:
+                    target = per_node.setdefault(node_name, replace(item, entities={}, disabled=[]))
                 if ent.disabled_by is not None:
-                    item.disabled.append(slot)
+                    target.disabled.append(slot)
                 else:
-                    item.entities[slot] = ent.entity_id
-            getattr(inventory, kind).append(item)
+                    target.entities[slot] = ent.entity_id
+            if per_node:
+                pending_storage.append((item, per_node))
+            else:
+                getattr(inventory, kind).append(item)
+        inventory.storage.extend(_split_storage(entry.entry_id, inventory.node, pending_storage))
+        pending_storage.clear()
     _drop_duplicates(inventory)
     _add_sensors_inventory(hass, inventory, devices, entities)
     for kind in INVENTORY_KINDS:

@@ -231,6 +231,43 @@ async def test_inventory_keeps_the_same_object_of_two_hosts_apart(hass: HomeAssi
     assert [v["key"] for v in inv["vm"]] == ["101"]
 
 
+async def test_inventory_splits_a_cluster_storage_per_node(hass: HomeAssistant):
+    """A storage defined at cluster level is one device holding the entities of every node: one item per node (#63)."""
+    entry = MockConfigEntry(domain=PROXMOX, title="192.168.1.10", state=ConfigEntryState.LOADED)
+    entry.add_to_hass(hass)
+    node1 = _device(hass, entry, "node_node/node1", "node1")
+    node2 = _device(hass, entry, "node_node/node2", "node2")
+    storage = _device(hass, entry, "storage_disk1", "Storage (disk1)", via=node1)
+    dr.async_get(hass).async_update_device(
+        storage.id, configuration_url="https://192.168.1.10:8006/#v1:0:=storage/node1/disk1"
+    )
+    for node in ("node1", "node2"):
+        _entity(hass, entry, storage, "sensor", f"{node}_disk1_storage_used_percentage")
+        _entity(hass, entry, storage, "binary_sensor", f"{node}_disk1_storage_active")
+    _entity(hass, entry, storage, "sensor", "node2_disk1_storage_total", disabled=True)
+    # A storage of one node only keeps its device's place
+    local = _device(hass, entry, "storage_local", "Storage (local)", via=node1)
+    _entity(hass, entry, local, "sensor", "node1_local_storage_used_percentage")
+
+    inv = async_inventory(hass).as_dict()
+    disk1 = [s for s in inv["storage"] if s["key"] == "disk1"]
+    assert [s["node"] for s in disk1] == [node1.id, node2.id]
+    first, second = disk1
+    assert first["entities"]["used_pct"] != second["entities"]["used_pct"]
+    assert set(first["entities"]) == set(second["entities"]) == {"used_pct", "active"}
+    assert first["disabled"] == [] and second["disabled"] == ["total"]
+    assert first["url"].endswith("=storage/node1/disk1") and second["url"].endswith("=storage/node2/disk1")
+    assert first["id"] == second["id"] == storage.id
+    [loc] = [s for s in inv["storage"] if s["key"] == "local"]
+    assert loc["node"] == node1.id and list(loc["entities"]) == ["used_pct"]
+
+
+def test_storage_node_of():
+    assert discovery.storage_node_of("e", "disk1", "e_node2_disk1_storage_used_percentage") == "node2"
+    assert discovery.storage_node_of("e", "local-lvm", "e_pve1_local-lvm_storage_active") == "pve1"
+    assert discovery.storage_node_of("e", "disk1", "e_storage_used_percentage") is None
+
+
 async def test_inventory_cached_until_something_changes(hass: HomeAssistant):
     """The panel's and cards' commands reuse the last scan until a registry or a Proxmox entry changes."""
     panel.async_register_commands(hass)

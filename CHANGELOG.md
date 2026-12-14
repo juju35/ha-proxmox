@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1 - 2026-12-14
+
+### Fixes
+- Cluster storages: a storage defined at cluster level (same name on several nodes) now shows on every node. The built-in Proxmox VE integration puts the entities of every node on one device per storage name; the panel and the cards split them by the node in their unique ids, one storage per node × storage, each with its own Proxmox link (#63).
+
 ## 1.12.0 - 2026-12-13
 
 ### Features
