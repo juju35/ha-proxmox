@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Gépek, konténerek, tárolók, lemezek és datastore-ok, amelyeknek minden entitása le van tiltva a Home Assistantban. A gombok nem számítanak.",
   "s_show_history": "24 órás előzmények megjelenítése",
   "s_show_history_hint": "A csomópontok CPU- és RAM-gyűrűi mögötti görbék.",
+  "expected_offline": "Tervezetten kikapcsolva",
   "s_visible_nodes": "Látható csomópontok",
   "s_visible_nodes_hint": "A ki nem jelölt csomópont a gépeivel, konténereivel és tárolóival együtt rejtve marad, és kimarad a riasztásokból és az oldalsáv számlálójából. Az entitásai megmaradnak a Home Assistantban.",
   "s_visible_instances": "Látható példányok",

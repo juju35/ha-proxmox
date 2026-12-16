@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Stroji, vsebniki, shrambe, diski in podatkovna skladišča, katerih vse entitete so onemogočene v Home Assistantu. Gumbi se ne štejejo.",
   "s_show_history": "Prikaži 24-urno zgodovino",
   "s_show_history_hint": "Krivulje za obroči CPU in RAM vozlišč.",
+  "expected_offline": "Načrtovan izklop",
   "s_visible_nodes": "Vidna vozlišča",
   "s_visible_nodes_hint": "Neoznačeno vozlišče je skrito skupaj s svojimi stroji, vsebniki in shrambami ter izpuščeno iz opozoril in števca v stranski vrstici. Njegove entitete ostanejo v Home Assistant.",
   "s_visible_instances": "Vidni primerki",

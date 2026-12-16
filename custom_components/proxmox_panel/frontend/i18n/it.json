@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Macchine, container, archiviazione, dischi e datastore le cui entità sono tutte disattivate in Home Assistant. I pulsanti non contano.",
   "s_show_history": "Mostra lo storico 24 h",
   "s_show_history_hint": "Le curve dietro gli anelli CPU e RAM dei nodi.",
+  "expected_offline": "Offline previsto",
   "s_visible_nodes": "Nodi visibili",
   "s_visible_nodes_hint": "Un nodo non spuntato viene nascosto con le sue macchine, i container e gli storage, ed escluso dagli avvisi e dal contatore della barra laterale. Le sue entità restano in Home Assistant.",
   "s_visible_instances": "Istanze visibili",

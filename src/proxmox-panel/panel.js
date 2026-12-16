@@ -1,7 +1,7 @@
 // ── End of the folded top bar ──
 import { PROXMOX_PANEL_DOMAINS, PROXMOX_PANEL_SENSOR_TABS, PROXMOX_PANEL_TABS, PROXMOX_PANEL_VERSION, PROXMOX_PANEL_VE_DOMAINS } from "./core.js";
 import { proxmoxPanelFold } from "./fold.js";
-import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxShown, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
+import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxExpected, proxmoxShown, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -485,10 +485,15 @@ export class ProxmoxPanel extends HTMLElement {
   // ── Top bar ──
 
   /** The top bar's state over every node and machine (idle until the inventory is in), its pill and subtitle. */
+  _expectedIds() {
+    return new Set(this._items("node").filter((n) => proxmoxExpected(this._hass, n, this._settings)).map((n) => n.id));
+  }
+
   _headerState() {
-    const nodes = this._items("node");
+    const expected = this._expectedIds();
+    const nodes = this._items("node").filter((n) => !expected.has(n.id));
     if (!nodes.length) return { state: "idle", dim: 1, pill: "", sub: "" };
-    const guests = [...this._items("vm"), ...this._items("container")];
+    const guests = [...this._items("vm"), ...this._items("container")].filter((g) => !expected.has(g.node));
     const scene = proxmoxSceneOf(this._hass, nodes, guests);
     const running = guests.filter((g) => this._status(g) === "running").length;
     const counts = this._t("c_running", { running, n: guests.length });
@@ -663,6 +668,7 @@ export class ProxmoxPanel extends HTMLElement {
     const boxes = nodes.map((node) => {
       const e = node.entities;
       const status = this._status(node);
+      const expected = proxmoxExpected(this._hass, node, this._settings);
       const update = this._state(e.update);
       const uptime = this._uptime(e.uptime);
       const cpus = this._num(e.max_cpu);
@@ -679,7 +685,7 @@ export class ProxmoxPanel extends HTMLElement {
       const diskPct = this._num(e.disk_pct) ?? (disk !== null && maxDisk ? (disk / maxDisk) * 100 : null);
       const of = (a, b) => (a !== null && b !== null ? this._t("of", { used: proxmoxPanelBytes(a, lang), total: proxmoxPanelBytes(b, lang) }) : "");
       const count = (kind) => {
-        const list = this._items(kind).filter((g) => g.node === node.id);
+        const list = expected ? [] : this._items(kind).filter((g) => g.node === node.id);
         return { n: list.length, running: list.filter((g) => this._status(g) === "running").length };
       };
       const vms = count("vm");
@@ -696,7 +702,7 @@ export class ProxmoxPanel extends HTMLElement {
           <div class="nhead"><span class="badge${status === "online" ? "" : " muted"}">${proxmoxPanelIcon("logo")}</span>
             <div class="t"><span class="n">${esc(node.name)}</span><div class="m">${meta}</div></div>
             ${update?.state === "on" ? `<button class="pill warn" data-action="more-info" data-entity="${esc(e.update)}">${esc(this._t("update"))}</button>` : ""}
-            ${this._statusPill(status)}${link}</div>
+            ${expected ? `<span class="pill muted">${esc(this._t("expected_offline"))}</span>` : this._statusPill(status)}${link}</div>
           <div class="rings">
             ${this._ringHtml(this._t("cpu"), this._num(e.cpu), PROXMOX_COLORS.cpu, "", e.cpu)}
             ${this._ringHtml(this._t("ram"), memPct, PROXMOX_COLORS.ram, of(mem, maxMem), e.memory_pct)}
@@ -723,7 +729,9 @@ export class ProxmoxPanel extends HTMLElement {
     const esc = proxmoxPanelEsc;
     const lang = this._lang();
     const all = this._guests(kind, tab);
-    const running = all.filter((g) => this._status(g) === "running").length;
+    const expected = this._expectedIds();
+    const counted = all.filter((g) => !expected.has(g.node));
+    const running = counted.filter((g) => this._status(g) === "running").length;
     const showStopped = this._settings?.show_stopped !== false;
     const shown = showStopped ? all : all.filter((g) => this._status(g) !== "stopped");
     const hidden = all.length - shown.length;
@@ -761,7 +769,7 @@ export class ProxmoxPanel extends HTMLElement {
             <span class="t"><span class="n"><span class="id">${esc(g.key)}</span> · ${esc(g.name)}</span><span class="m">${meta}</span></span></button>
           ${this._statusPill(status)}${quickHtml}</div>${open ? this._detailHtml(g, quick) : ""}`;
     });
-    const sum = this._t(kind === "vm" ? "sum_vms" : "sum_containers", { n: all.length, running });
+    const sum = this._t(kind === "vm" ? "sum_vms" : "sum_containers", { n: counted.length, running });
     const notes = this._notesHtml(tab);
     const empty = this._items(kind).length ? this._t("no_match") : this._t(kind === "vm" ? "empty_vms" : "empty_containers");
     return `<div class="box">
@@ -961,6 +969,7 @@ export class ProxmoxPanel extends HTMLElement {
         ${toggle("hide_disabled", "s_hide_disabled")}
         ${toggle("show_history", "s_show_history")}
         ${visible}
+        ${this._choices("expected", this._inv?.all_nodes, this._value("expected_offline_nodes"), "expected_offline")}
         ${entryList}
         <div class="bar-save"><button class="act" data-action="save"${changed ? "" : " disabled"}>${esc(this._t("save"))}</button>
           ${this._saved ? `<span class="note good" role="status">${esc(this._t("saved"))}</span>` : ""}</div></div>`;
@@ -969,14 +978,14 @@ export class ProxmoxPanel extends HTMLElement {
   /** A checklist for the settings: a heading and one box per choice, ticked when shown, the hidden ones held in a set. */
   _choices(attr, choices, hidden, label) {
     const items = choices || [];
-    if (items.length < 2) return "";
+    if (items.length < (attr === "expected" ? 1 : 2)) return "";
     const esc = proxmoxPanelEsc;
     const off = new Set(hidden || []);
     const boxes = items.map(
       (item) => `<label class="toggle"><div><span>${esc(item.name)}</span></div>
-        <input type="checkbox" data-${attr}-key="${esc(item.key)}"${off.has(item.key) ? "" : " checked"}></label>`,
+        <input type="checkbox" data-${attr}-key="${esc(item.key)}"${off.has(item.key) === (attr === "expected") ? " checked" : ""}></label>`,
     );
-    const hint = esc(this._t(`${label}_hint`));
+    const hint = attr === "expected" ? "" : esc(this._t(`${label}_hint`));
     return `<div class="toggle nodes-head"><div><span>${esc(this._t(label))}</span><small>${hint}</small></div></div>${boxes.join("")}`;
   }
 
@@ -987,12 +996,12 @@ export class ProxmoxPanel extends HTMLElement {
         this._edited(host);
       });
     }
-    for (const input of host.querySelectorAll("input[data-node-key], input[data-entry-key]")) {
+    for (const input of host.querySelectorAll("input[data-node-key], input[data-entry-key], input[data-expected-key]")) {
       input.addEventListener("change", () => {
-        const key = input.dataset.nodeKey ? "hidden_nodes" : "hidden_entries";
+        const key = input.dataset.expectedKey ? "expected_offline_nodes" : input.dataset.nodeKey ? "hidden_nodes" : "hidden_entries";
         const hidden = new Set(this._value(key) || []);
-        const value = input.dataset.nodeKey || input.dataset.entryKey;
-        if (input.checked) hidden.delete(value);
+        const value = input.dataset.expectedKey || input.dataset.nodeKey || input.dataset.entryKey;
+        if (input.checked !== Boolean(input.dataset.expectedKey)) hidden.delete(value);
         else hidden.add(value);
         this._draft[key] = [...hidden].sort();
         this._edited(host);
@@ -1016,7 +1025,7 @@ export class ProxmoxPanel extends HTMLElement {
 
   async _save() {
     try {
-      const nodesChanged = "hidden_nodes" in this._draft;
+      const nodesChanged = "hidden_nodes" in this._draft || "expected_offline_nodes" in this._draft;
       // The hidden instances are left out by the integration, like the hidden nodes
       const entriesChanged = "hidden_entries" in this._draft;
       // The disabled items are left out by the integration (the unavailable ones by the panel, from the live states)

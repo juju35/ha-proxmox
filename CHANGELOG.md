@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0 - 2026-12-17
+
+### Features
+- Keep deliberately offline nodes visible without counting them as faults or including their guests in running totals (#65).
+
 ## 1.12.1 - 2026-12-14
 
 ### Fixes

@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Maskiner, containere, lager, diske og datastores, hvis entiteter alle er deaktiveret i Home Assistant. Knapperne tælles ikke med.",
   "s_show_history": "Vis 24-timers historik",
   "s_show_history_hint": "Kurverne bag nodernes CPU- og RAM-ringe.",
+  "expected_offline": "Planlagt offline",
   "s_visible_nodes": "Synlige noder",
   "s_visible_nodes_hint": "En node uden flueben skjules med sine maskiner, containere og lagre og udelades af advarslerne og tælleren i sidepanelet. Dens entiteter bliver i Home Assistant.",
   "s_visible_instances": "Synlige instanser",

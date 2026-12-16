@@ -107,6 +107,7 @@ export const PROXMOX_PANEL_EN = {
   s_hide_disabled_hint: "Machines, containers, storage, disks and datastores whose entities are all disabled in Home Assistant. The buttons are not counted.",
   s_show_history: "Show 24 h history",
   s_show_history_hint: "The curves behind the CPU and RAM rings of the nodes.",
+  expected_offline: "Expected offline",
   s_visible_nodes: "Visible nodes",
   s_visible_nodes_hint: "An unticked node is hidden with its machines, containers and storage, and left out of the alerts and the sidebar count. Its entities stay in Home Assistant.",
   s_visible_instances: "Visible instances",
@@ -474,11 +475,14 @@ export const proxmoxShown = (hass, inv, kind, settings = inv?.settings) => {
   return items.filter((item) => !proxmoxAllUnavailable(hass, item));
 };
 
+export const proxmoxExpected = (hass, node, settings) =>
+  settings?.expected_offline_nodes?.includes(String(node.key).replace(/^node\//, "")) && proxmoxStatus(hass, node) !== "online";
+
 export const proxmoxProblems = (hass, inv) => {
   const nodes = inv?.node || [];
   const down = new Set(nodes.filter((n) => proxmoxStatus(hass, n) !== "online").map((n) => n.id));
   const guests = [...proxmoxShown(hass, inv, "vm"), ...proxmoxShown(hass, inv, "container")].filter((g) => !down.has(g.node) && proxmoxStatus(hass, g) === "unavailable");
-  return down.size + guests.length;
+  return down.size - nodes.filter((n) => proxmoxExpected(hass, n, inv.settings)).length + guests.length;
 };
 
 /**

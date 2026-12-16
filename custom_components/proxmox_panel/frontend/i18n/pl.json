@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Maszyny, kontenery, magazyny, dyski i datastores, których wszystkie encje są wyłączone w Home Assistant. Przyciski nie są liczone.",
   "s_show_history": "Pokaż historię z 24 h",
   "s_show_history_hint": "Krzywe za pierścieniami CPU i RAM węzłów.",
+  "expected_offline": "Planowo offline",
   "s_visible_nodes": "Widoczne węzły",
   "s_visible_nodes_hint": "Odznaczony węzeł jest ukryty wraz z maszynami, kontenerami i magazynami oraz pomijany w alertach i liczniku na pasku bocznym. Jego encje pozostają w Home Assistant.",
   "s_visible_instances": "Widoczne instancje",
