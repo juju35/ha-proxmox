@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Maskiner, containrar, lagring, diskar och datastores vars entiteter alla är inaktiverade i Home Assistant. Knapparna räknas inte.",
   "s_show_history": "Visa 24 h-historik",
   "s_show_history_hint": "Kurvorna bakom nodernas CPU- och RAM-ringar.",
+  "expected_offline": "Planerat offline",
   "s_visible_nodes": "Synliga noder",
   "s_visible_nodes_hint": "En nod utan bock döljs med sina maskiner, containrar och lagringar och utesluts från varningarna och räknaren i sidofältet. Dess entiteter finns kvar i Home Assistant.",
   "s_visible_instances": "Synliga instanser",

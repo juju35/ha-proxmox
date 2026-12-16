@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Máquinas, contenedores, almacenamientos, discos y datastores cuyas entidades están todas desactivadas en Home Assistant. Los botones no cuentan.",
   "s_show_history": "Mostrar el historial de 24 h",
   "s_show_history_hint": "Las curvas detrás de los anillos de CPU y RAM de los nodos.",
+  "expected_offline": "Sin conexión prevista",
   "s_visible_nodes": "Nodos visibles",
   "s_visible_nodes_hint": "Un nodo desmarcado se oculta con sus máquinas, contenedores y almacenamientos, y queda fuera de las alertas y del contador de la barra lateral. Sus entidades siguen en Home Assistant.",
   "s_visible_instances": "Instancias visibles",

@@ -239,6 +239,11 @@ test("top bar: the worst state over every machine, its pill and the node names",
   assert.match(ok.sub, /^pve1 · Running: (\d+)\/\1$/);
   p._hass = { ...p._hass, states: { ...states, "sensor.pve1_status": { state: "offline", attributes: {} } } };
   assert.deepEqual([p._headerState().state, p._headerState().pill], ["err", "Offline"]);
+  p._settings = { ...p._settings, expected_offline_nodes: ["pve1"] };
+  assert.equal(p._headerState().state, "idle");
+  assert.match(p._nodesHtml(), /Expected offline/);
+  p._hass = { ...p._hass, states };
+  assert.equal(p._headerState().state, "warn");
   p._inv = null;
   assert.deepEqual(p._headerState(), { state: "idle", dim: 1, pill: "", sub: "" });
 });

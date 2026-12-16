@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Machines, containers, opslag, schijven en datastores waarvan alle entiteiten in Home Assistant zijn uitgeschakeld. De knoppen tellen niet mee.",
   "s_show_history": "24-uursgeschiedenis weergeven",
   "s_show_history_hint": "De curves achter de CPU- en RAM-ringen van de nodes.",
+  "expected_offline": "Gepland offline",
   "s_visible_nodes": "Zichtbare nodes",
   "s_visible_nodes_hint": "Een niet-aangevinkte node wordt verborgen met zijn machines, containers en opslag, en telt niet mee in de waarschuwingen en de teller in de zijbalk. Zijn entiteiten blijven in Home Assistant.",
   "s_visible_instances": "Zichtbare instanties",

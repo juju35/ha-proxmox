@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Mašine, kontejneri, skladišta, diskovi i datastore-ovi čiji su svi entiteti onemogućeni u Home Assistant-u. Dugmad se ne računaju.",
   "s_show_history": "Prikaži istoriju za 24 č",
   "s_show_history_hint": "Krive iza CPU i RAM prstenova čvorova.",
+  "expected_offline": "Planirano isključen",
   "s_visible_nodes": "Vidljivi čvorovi",
   "s_visible_nodes_hint": "Neoznačeni čvor se skriva zajedno sa svojim mašinama, kontejnerima i skladištima i izostavlja iz upozorenja i brojača u bočnoj traci. Njegovi entiteti ostaju u Home Assistant-u.",
   "s_visible_instances": "Vidljive instance",

@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Maschinen, Container, Speicher, Datenträger und Datastores, deren Entitäten in Home Assistant alle deaktiviert sind. Die Schaltflächen zählen nicht.",
   "s_show_history": "24-h-Verlauf anzeigen",
   "s_show_history_hint": "Die Kurven hinter den CPU- und RAM-Ringen der Knoten.",
+  "expected_offline": "Planmäßig offline",
   "s_visible_nodes": "Sichtbare Knoten",
   "s_visible_nodes_hint": "Ein nicht angehakter Knoten wird mit seinen Maschinen, Containern und Speichern ausgeblendet und aus den Warnungen und dem Zähler der Seitenleiste ausgenommen. Seine Entitäten bleiben in Home Assistant.",
   "s_visible_instances": "Sichtbare Instanzen",

@@ -1,7 +1,7 @@
 """Constants for the Proxmox Panel integration."""
 
 DOMAIN = "proxmox_panel"
-VERSION = "1.12.1"
+VERSION = "1.13.0"
 
 # The core Proxmox VE integration, whose devices and entities the panel shows
 PROXMOX_DOMAIN = "proxmoxve"
@@ -41,6 +41,7 @@ CONF_SHOW_HISTORY = "show_history"
 # Nodes left out of the panel and its sidebar count, by node name (juju35/ha-proxmox#50): a backup server powered
 # on once a month, say. Their machines, containers, storage, disks and datastores go with them; the entities stay
 # untouched.
+CONF_EXPECTED = "expected_offline_nodes"
 CONF_HIDDEN_NODES = "hidden_nodes"
 # Config entries (instances) left out of the panel and everything they bring, by entry id: a second Proxmox VE entry
 # read for the same server, say, or the Proxmox Extended Sensors one when only Proxmox VE is wanted. Their nodes,
@@ -58,6 +59,7 @@ DEFAULTS = {
     CONF_HIDE_INACTIVE_STORAGE: False,
     CONF_SHOW_HISTORY: True,
     CONF_HIDDEN_NODES: [],
+    CONF_EXPECTED: [],
     CONF_HIDDEN_ENTRIES: [],
     CONF_HIDE_UNAVAILABLE: False,
     CONF_HIDE_DISABLED: False,

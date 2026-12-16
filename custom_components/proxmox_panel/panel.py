@@ -26,6 +26,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_CONFIRM_ACTIONS,
+    CONF_EXPECTED,
     CONF_HIDDEN_ENTRIES,
     CONF_HIDDEN_NODES,
     CONF_HIDE_DISABLED,
@@ -46,6 +47,7 @@ def settings(entry: ConfigEntry | None) -> dict[str, Any]:
     """The settings, defaults filled in (an option no longer offered is left out)."""
     options = entry.options if entry else {}
     current = {key: options.get(key, default) for key, default in DEFAULTS.items()}
+    current[CONF_EXPECTED] = list(current[CONF_EXPECTED] or [])
     current[CONF_HIDDEN_NODES] = list(current[CONF_HIDDEN_NODES] or [])
     current[CONF_HIDDEN_ENTRIES] = list(current[CONF_HIDDEN_ENTRIES] or [])
     return current
@@ -264,7 +266,12 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/update_settings",
-        **{vol.Optional(key): bool for key in DEFAULTS if key not in (CONF_HIDDEN_NODES, CONF_HIDDEN_ENTRIES)},
+        **{
+            vol.Optional(key): bool
+            for key in DEFAULTS
+            if key not in (CONF_HIDDEN_NODES, CONF_HIDDEN_ENTRIES, CONF_EXPECTED)
+        },
+        vol.Optional(CONF_EXPECTED): [str],
         vol.Optional(CONF_HIDDEN_NODES): [str],
         vol.Optional(CONF_HIDDEN_ENTRIES): [str],
     }

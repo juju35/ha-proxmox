@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Stroje, kontajnery, úložiská, disky a datastory, ktorých všetky entity sú v Home Assistant vypnuté. Tlačidlá sa nepočítajú.",
   "s_show_history": "Zobraziť 24 h históriu",
   "s_show_history_hint": "Krivky za prstencami CPU a RAM uzlov.",
+  "expected_offline": "Plánovane vypnuté",
   "s_visible_nodes": "Viditeľné uzly",
   "s_visible_nodes_hint": "Neoznačený uzol sa skryje aj so svojimi strojmi, kontajnermi a úložiskami a vynechá sa z upozornení a počítadla na bočnom paneli. Jeho entity zostávajú v Home Assistant.",
   "s_visible_instances": "Viditeľné inštancie",

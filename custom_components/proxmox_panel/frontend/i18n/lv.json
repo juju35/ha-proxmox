@@ -88,6 +88,7 @@
   "s_hide_disabled_hint": "Mašīnas, konteineri, krātuves, diski un datastores, kuru visas entītijas ir atspējotas Home Assistant. Pogas netiek skaitītas.",
   "s_show_history": "Rādīt 24 h vēsturi",
   "s_show_history_hint": "Līknes aiz mezglu CPU un RAM gredzeniem.",
+  "expected_offline": "Plānoti izslēgts",
   "s_visible_nodes": "Redzamie mezgli",
   "s_visible_nodes_hint": "Neatzīmēts mezgls tiek paslēpts kopā ar tā mašīnām, konteineriem un krātuvēm un izslēgts no brīdinājumiem un sānjoslas skaitītāja. Tā entītijas paliek Home Assistant.",
   "s_visible_instances": "Redzamās instances",
