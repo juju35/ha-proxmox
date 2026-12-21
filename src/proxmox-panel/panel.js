@@ -956,7 +956,7 @@ export class ProxmoxPanel extends HTMLElement {
     if (!this._settings) return `<div class="box"><div class="note">${esc(this._t("loading"))}</div></div>`;
     const toggle = (key, label) => `<label class="toggle"><div><span>${esc(this._t(label))}</span><small>${esc(this._t(`${label}_hint`))}</small></div>
         <input type="checkbox" data-key="${key}"${this._value(key) ? " checked" : ""}></label>`;
-    const changed = this._dirty();
+    const changed = this._hasChanges();
     // Visible nodes (#50) and instances: one box per node name or config entry, ticked when shown; the hidden ones
     // are kept by name or entry id. Nothing to choose before there are two.
     const visible = this._choices("node", this._inv?.all_nodes, this._value("hidden_nodes"), "s_visible_nodes");
@@ -1011,7 +1011,7 @@ export class ProxmoxPanel extends HTMLElement {
   }
 
   /** Whether the draft differs from the saved settings (the hidden nodes compared as sorted lists). */
-  _dirty() {
+  _hasChanges() {
     const same = (a, b) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort()) : a === b);
     return Object.keys(this._draft).some((k) => !same(this._draft[k], this._settings?.[k]));
   }
@@ -1019,7 +1019,7 @@ export class ProxmoxPanel extends HTMLElement {
   _edited(host) {
     this._saved = false;
     const save = host.querySelector("[data-action=save]");
-    if (save) save.disabled = !this._dirty();
+    if (save) save.disabled = !this._hasChanges();
     host.querySelector(".note.good")?.remove();
   }
 
