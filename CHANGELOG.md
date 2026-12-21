@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.1 - 2026-12-21
+
+### Fixes
+- Settings tab: no longer blank after a tap or a scroll in the panel (`this._dirty is not a function`).
+
 ## 1.13.0 - 2026-12-17
 
 ### Features

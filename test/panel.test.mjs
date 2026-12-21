@@ -184,6 +184,19 @@ test("no rewrite of the panel under a press: drawn once released", async () => {
   p.disconnectedCallback();
 });
 
+test("settings: still drawn after a press, with or without an update held under it", async () => {
+  for (const held of [false, true]) {
+    const p = panel();
+    p._renderTab = () => {};
+    p._onPressStart();
+    if (held) p._refresh();
+    p._onPressEnd();
+    await new Promise((r) => setTimeout(r, 5));
+    assert.match(p._settingsHtml(), /data-key="show_stopped"/);
+    p.disconnectedCallback();
+  }
+});
+
 test("nodes tab shows the health band from Proxmox Extended Sensors", () => {
   const html = panel()._nodesHtml();
   assert.match(html, /class="m health"/);
@@ -312,9 +325,9 @@ test("settings: Visible nodes lists every node, a ticked box per visible node; s
   assert.doesNotMatch(p._settingsHtml(), /Visible nodes/);
   // The same list in another order is no change
   p._draft = { hidden_nodes: ["pvebakup"] };
-  assert.equal(p._dirty(), false);
+  assert.equal(p._hasChanges(), false);
   p._draft = { hidden_nodes: [] };
-  assert.equal(p._dirty(), true);
+  assert.equal(p._hasChanges(), true);
 });
 
 test("settings: Visible instances lists every config entry, a ticked box per visible instance", async () => {
@@ -334,9 +347,9 @@ test("settings: Visible instances lists every config entry, a ticked box per vis
   assert.doesNotMatch(p._settingsHtml(), /Visible instances/);
   // The same list in another order is no change
   p._draft = { hidden_entries: ["def456"] };
-  assert.equal(p._dirty(), false);
+  assert.equal(p._hasChanges(), false);
   p._draft = { hidden_entries: [] };
-  assert.equal(p._dirty(), true);
+  assert.equal(p._hasChanges(), true);
 });
 
 test("settings: Hide unavailable and Hide disabled entities toggles; saving them reads the inventory again", async () => {
@@ -350,9 +363,9 @@ test("settings: Hide unavailable and Hide disabled entities toggles; saving them
   assert.match(p._settingsHtml(), /data-key="hide_unavailable" checked/);
   // Flipping one is a change (the same value is not)
   p._draft = { hide_disabled: true };
-  assert.equal(p._dirty(), true);
+  assert.equal(p._hasChanges(), true);
   p._draft = { hide_disabled: false };
-  assert.equal(p._dirty(), false);
+  assert.equal(p._hasChanges(), false);
   // The integration leaves the items out: the inventory is read again, the node filter reset
   let loaded = 0;
   p._load = async () => {
