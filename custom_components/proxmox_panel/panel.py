@@ -30,12 +30,14 @@ from .const import (
     CONF_HIDDEN_ENTRIES,
     CONF_HIDDEN_NODES,
     CONF_HIDE_DISABLED,
+    CONF_PHONE_HEADER,
     DEFAULTS,
     DOMAIN,
     PANEL_ICON,
     PANEL_PATH,
     PANEL_TITLE,
     PANEL_URL,
+    PHONE_HEADERS,
     PROXMOX_SENSORS_DOMAIN,
     PROXMOX_VE_DOMAINS,
     VERSION,
@@ -269,8 +271,9 @@ def _ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         **{
             vol.Optional(key): bool
             for key in DEFAULTS
-            if key not in (CONF_HIDDEN_NODES, CONF_HIDDEN_ENTRIES, CONF_EXPECTED)
+            if key not in (CONF_HIDDEN_NODES, CONF_HIDDEN_ENTRIES, CONF_EXPECTED, CONF_PHONE_HEADER)
         },
+        vol.Optional(CONF_PHONE_HEADER): vol.In(PHONE_HEADERS),
         vol.Optional(CONF_EXPECTED): [str],
         vol.Optional(CONF_HIDDEN_NODES): [str],
         vol.Optional(CONF_HIDDEN_ENTRIES): [str],

@@ -95,6 +95,8 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-disks.png" alt="Disks tab (Proxmox Extended Sensors)" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-disks-dark.png" alt="Disks tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-datastores.png" alt="Datastores tab (Proxmox Backup Server)" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-datastores-dark.png" alt="Datastores tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-settings.png" alt="Settings tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-settings-dark.png" alt="Settings tab dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 ### Settings
 
@@ -105,6 +107,7 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 | Hide inactive storage | off | Storage that is disabled or not active is left out of the Storage tab |
 | Hide unavailable entities | off | Machines, containers, storage, disks and datastores whose entities are all `unavailable` or `unknown` are left out of every tab and the sidebar count — the leftovers of a machine deleted from Proxmox, or of a second server that is off. Read from the live states: an item comes back as soon as one of its values does. The buttons are not counted |
 | Hide disabled entities | off | The same, for the items whose entities are all disabled in Home Assistant (buttons not counted) |
+| Header on phones | Normal | Tall: a 118 px header on phones, with the scene under the title and the buttons |
 | Show 24 h history | on | Off: the nodes' CPU and RAM rings are drawn without their 24-hour curves, and no history is fetched |
 | Expected offline | none | Selected nodes stay visible while offline. They and their guests are left out of the panel status and running totals until they return online. |
 | Visible nodes | every node | With several nodes, one box per node: an unticked node is hidden from every tab with its machines, containers, storage, disks and datastores, and left out of the top bar's state, the offline warnings and the sidebar count — handy for a backup server powered on now and then. Its entities stay in Home Assistant, and the cards still show it when you pick it |

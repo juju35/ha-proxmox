@@ -2,6 +2,9 @@
 // Every screenshot is rendered in both themes from one setup, so a light/dark pair shows exactly the same state.
 const pairs = [
   { light: "panel-nodes", dark: "panel-nodes-dark", tab: "nodes" },
+  // On a phone, with the normal header and the tall one (Settings › Header on phones)
+  { light: "phone", dark: "phone-dark", tab: "nodes", width: 390, height: 520, phone: "normal" },
+  { light: "phone-tall", dark: "phone-tall-dark", tab: "nodes", width: 390, height: 520, phone: "tall" },
   { light: "panel-vms", dark: "panel-vms-dark", tab: "vms", expand: "dev_102" },
   { light: "panel-containers", dark: "panel-containers-dark", tab: "containers" },
   { light: "panel-confirm", dark: "panel-confirm-dark", tab: "containers", press: ["dev_202", "restart"] },

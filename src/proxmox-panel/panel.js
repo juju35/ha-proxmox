@@ -1,6 +1,7 @@
 // ── End of the folded top bar ──
 import { PROXMOX_PANEL_DOMAINS, PROXMOX_PANEL_SENSOR_TABS, PROXMOX_PANEL_TABS, PROXMOX_PANEL_VERSION, PROXMOX_PANEL_VE_DOMAINS } from "./core.js";
 import { proxmoxPanelFold } from "./fold.js";
+import { PROXMOX_PHONE_CSS, proxmoxPhoneWatch } from "./phone.js";
 import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxExpected, proxmoxShown, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -448,7 +449,7 @@ export class ProxmoxPanel extends HTMLElement {
     if (this._route && tabs.includes(this._route)) this._tab = this._route;
     else if (!tabs.includes(this._tab)) this._tab = "nodes";
     root.innerHTML = `
-      <style>${ProxmoxPanel.STYLE}</style>
+      <style>${ProxmoxPanel.STYLE}${PROXMOX_PHONE_CSS}</style>
       <header class="banner idle"><div class="px-ground"></div><div class="scene"></div>
         <div class="htext"><ha-menu-button></ha-menu-button><div class="hinfo"></div></div><div class="hbtns"></div></header>
       <div class="tabs" role="tablist">${tabs
@@ -510,6 +511,7 @@ export class ProxmoxPanel extends HTMLElement {
     if (!banner) return;
     const esc = proxmoxPanelEsc;
     const h = this._headerState();
+    this._phone?.();
     banner.className = `banner ${h.state}${this._hass?.themes?.darkMode ? " night" : ""}`;
     const parts = {
       scene: `${proxmoxUplinkHtml(h.state)}${proxmoxRackSvg(h.state, "panel", h.dim)}`,
@@ -968,6 +970,8 @@ export class ProxmoxPanel extends HTMLElement {
         ${toggle("hide_unavailable", "s_hide_unavailable")}
         ${toggle("hide_disabled", "s_hide_disabled")}
         ${toggle("show_history", "s_show_history")}
+        <label class="toggle"><div><span>${esc(this._t("phone_header"))}</span></div>
+          <select class="pick" style="flex:none" data-phone>${["normal", "tall"].map((k) => `<option value="${k}"${k === (this._value("phone_header") || "normal") ? " selected" : ""}>${esc(this._t(`phone_${k}`))}</option>`).join("")}</select></label>
         ${visible}
         ${this._choices("expected", this._inv?.all_nodes, this._value("expected_offline_nodes"), "expected_offline")}
         ${entryList}
@@ -996,6 +1000,10 @@ export class ProxmoxPanel extends HTMLElement {
         this._edited(host);
       });
     }
+    host.querySelector("[data-phone]")?.addEventListener("change", (ev) => {
+      this._draft.phone_header = ev.target.value;
+      this._edited(host);
+    });
     for (const input of host.querySelectorAll("input[data-node-key], input[data-entry-key], input[data-expected-key]")) {
       input.addEventListener("change", () => {
         const key = input.dataset.expectedKey ? "expected_offline_nodes" : input.dataset.nodeKey ? "hidden_nodes" : "hidden_entries";
@@ -1036,6 +1044,7 @@ export class ProxmoxPanel extends HTMLElement {
         if (this._inv) this._inv.settings = res.settings;
         this._draft = {};
         this._saved = true;
+        this._phone?.();
         // The hidden nodes and the disabled machines and storages are left out by the integration: the inventory,
         // read again
         if (nodesChanged || entriesChanged || shownChanged) {
@@ -1113,4 +1122,5 @@ export class ProxmoxPanel extends HTMLElement {
     return connected?.apply(this, args);
   };
 }
+proxmoxPhoneWatch(ProxmoxPanel, (panel) => panel._settings?.phone_header);
 if (!customElements.get("proxmox-panel")) customElements.define("proxmox-panel", ProxmoxPanel);
