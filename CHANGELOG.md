@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 - 2026-12-22
+
+### Features
+- Add detail to the server rack in the illustrated header.
+
 ## 1.13.1 - 2026-12-21
 
 ### Fixes
