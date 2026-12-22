@@ -497,12 +497,12 @@ export const proxmoxRackSvg = (state, uid, dim = 1, tagLow = false) => {
     const led = state === "err" && r === 0 ? PROXMOX_SCENE_TAG.err : off ? (state === "warn" ? PROXMOX_SCENE_TAG.warn : "#59616e") : r % 2 ? "#2f80ed" : "#43c463";
     const blink = !off ? ` class="px-blink" style="animation-delay:${(r * 0.2).toFixed(1)}s"` : "";
     return `<rect class="px-unit${off ? " off" : ""}" x="38" y="${y}" width="32" height="8" rx="1.4"/><circle${blink} cx="42" cy="${y + 4}" r="1.2" fill="${led}"/>
-      <rect class="px-slot" x="46" y="${y + 3.2}" width="${12 + ((r * 7) % 10)}" height="1.6" rx=".8"/><rect class="px-slot" x="64" y="${y + 2}" width="3" height="4" rx=".6"/>`;
+      <path d="M46 ${y + 6.5}h15" stroke="#a6b0bd" stroke-width=".85" stroke-dasharray="1 1.4"/><rect class="px-slot" x="46" y="${y + 3.2}" width="${12 + ((r * 7) % 10)}" height="1.6" rx=".8"/><rect class="px-slot" x="64" y="${y + 2}" width="3" height="4" rx=".6"/>`;
   }).join("");
   return `<svg class="px-scene" viewBox="0 0 110 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
     <defs><linearGradient id="px-sheen-${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <rect class="px-rack" x="34" y="7" width="40" height="73" rx="3"/><rect x="34" y="7" width="40" height="73" rx="3" fill="url(#px-sheen-${uid})"/>
-    <rect class="px-top" x="38" y="9.2" width="32" height="1.4" rx=".7"/>${units}
+    <path d="M36 15v59m36 -59v59" stroke="#a4b1c6" stroke-width="1.4" stroke-dasharray="2 4"/><path d="M39 78h30" stroke="#0b121e" stroke-width="2"/><rect class="px-top" x="38" y="9.2" width="32" height="1.4" rx=".7"/>${units}
     <g transform="translate(88 ${tagLow ? 56 : 22})"><rect x="-12" y="-8" width="24" height="16" rx="3" fill="${PROXMOX_SCENE_TAG[state]}"/><text y="3" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" font-family="sans-serif">PVE</text></g>
   </svg>`;
 };
