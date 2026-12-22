@@ -81,6 +81,7 @@ async function open(s) {
   await page.addScriptTag({ url: `/proxmox_panel/${s.card ? "proxmox-cards.js" : "proxmox-panel.js"}`, type: "module" });
   await page.evaluate(
     async ({ s, states, inventory, history }) => {
+      if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
         states, language: "en", locale: { language: "en" }, user: { is_admin: true }, themes: { darkMode: s.theme === "dark" },
         connection: { subscribeMessage: () => Promise.resolve(() => {}) },
@@ -143,7 +144,7 @@ for (const s of shots) {
   const box = await page.locator("#root").boundingBox();
   const pad = s.card ? 16 : 0;
   const png = await page.screenshot({
-    clip: { x: 0, y: 0, width: s.width + 2 * pad, height: Math.ceil(box.height) + 2 * pad + (s.card ? 0 : 16) },
+    clip: { x: 0, y: 0, width: s.width + 2 * pad, height: s.height || Math.ceil(box.height) + 2 * pad + (s.card ? 0 : 16) },
     animations: "disabled",
   });
   // Rewritten only when the pixels change: an identical picture never shows up as a modified file.

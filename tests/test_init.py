@@ -276,6 +276,10 @@ async def test_update_hide_unavailable_and_disabled(hass: HomeAssistant, hass_ws
     assert res["success"] and res["result"]["settings"]["hide_unavailable"] is True
     await hass.async_block_till_done()
     assert entry.options["hide_unavailable"] is True
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "phone_header": "tall"})
+    assert (await client.receive_json())["result"]["settings"]["phone_header"] == "tall"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "phone_header": "huge"})
+    assert not (await client.receive_json())["success"]
     # Not a bool: rejected
     await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "hide_disabled": "yes"})
     res = await client.receive_json()

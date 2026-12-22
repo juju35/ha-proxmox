@@ -1,7 +1,7 @@
 """Constants for the Proxmox Panel integration."""
 
 DOMAIN = "proxmox_panel"
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 
 # The core Proxmox VE integration, whose devices and entities the panel shows
 PROXMOX_DOMAIN = "proxmoxve"
@@ -53,6 +53,9 @@ CONF_HIDDEN_ENTRIES = "hidden_entries"
 # sidebar count warns about (use the Visible nodes setting to hide a whole server).
 CONF_HIDE_UNAVAILABLE = "hide_unavailable"
 CONF_HIDE_DISABLED = "hide_disabled"
+# The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
+CONF_PHONE_HEADER = "phone_header"
+PHONE_HEADERS = ("normal", "tall")
 DEFAULTS = {
     CONF_SHOW_STOPPED: True,
     CONF_CONFIRM_ACTIONS: True,
@@ -63,4 +66,5 @@ DEFAULTS = {
     CONF_HIDDEN_ENTRIES: [],
     CONF_HIDE_UNAVAILABLE: False,
     CONF_HIDE_DISABLED: False,
+    CONF_PHONE_HEADER: "normal",
 }
