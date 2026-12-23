@@ -18,6 +18,8 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.auth.permissions import AbstractPermissions
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import panel_custom, websocket_api
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
@@ -251,11 +253,30 @@ def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     )
 
 
+def readable_inventory(inventory: dict[str, Any], permissions: AbstractPermissions) -> dict[str, Any]:
+    """The inventory without the entities a user may not read, nor the items that have none left for them."""
+    if permissions.access_all_entities(POLICY_READ):
+        return inventory
+    out = {**inventory}
+    for kind in ("node", *NODE_CHILDREN):
+        out[kind] = []
+        for item in inventory.get(kind, []):
+            entities = {
+                slot: entity_id
+                for slot, entity_id in (item.get("entities") or {}).items()
+                if permissions.check_entity(entity_id, POLICY_READ)
+            }
+            if entities:
+                out[kind].append({**item, "entities": entities})
+    return out
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cards"})
 @callback
 def _ws_cards(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     current = settings(_entry(hass))
-    connection.send_result(msg["id"], {**cached_inventory(hass), "confirm_actions": current[CONF_CONFIRM_ACTIONS]})
+    inventory = readable_inventory(cached_inventory(hass), connection.user.permissions)
+    connection.send_result(msg["id"], {**inventory, "confirm_actions": current[CONF_CONFIRM_ACTIONS]})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/settings"})
