@@ -1,5 +1,6 @@
 """Setup, the sidebar panel and the WebSocket commands."""
 
+from homeassistant.auth.permissions import PolicyPermissions
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -14,6 +15,7 @@ from custom_components.proxmox_panel.const import (
     PANEL_PATH,
     VERSION,
 )
+from custom_components.proxmox_panel.panel import readable_inventory
 
 
 async def _setup(hass: HomeAssistant, options=None) -> MockConfigEntry:
@@ -300,3 +302,16 @@ async def test_update_hidden_nodes(hass: HomeAssistant, hass_ws_client):
     await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "hidden_nodes": "pvebakup"})
     res = await client.receive_json()
     assert not res["success"]
+
+
+def test_cards_leave_out_what_a_user_may_not_read():
+    inventory = {
+        "configured": True,
+        "node": [{"id": "n", "entities": {"cpu": "sensor.n_cpu", "status": "sensor.n_status"}}],
+        "vm": [{"id": "v", "entities": {"cpu": "sensor.v_cpu"}}],
+    }
+    permissions = PolicyPermissions({"entities": {"entity_ids": {"sensor.n_cpu": True}}}, None)
+    seen = readable_inventory(inventory, permissions)
+    assert seen["node"] == [{"id": "n", "entities": {"cpu": "sensor.n_cpu"}}]
+    assert seen["vm"] == [] and seen["configured"] is True
+    assert readable_inventory(inventory, PolicyPermissions({"entities": True}, None)) is inventory
