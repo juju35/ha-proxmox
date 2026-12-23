@@ -234,7 +234,7 @@ The panel (`proxmox-panel.js`) and the cards (`proxmox-cards.js`) are plain Java
 
 1. Bump the version in `custom_components/proxmox_panel/manifest.json`, `const.py` (`VERSION`), `src/proxmox-panel/core.js` (`PROXMOX_PANEL_VERSION`), `src/proxmox-cards/constants.js` (`PROXMOX_CARDS_VERSION`) and `package.json` (`npm install` updates `package-lock.json`)
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-proxmox/blob/main/CHANGELOG.md)
-3. Push to `main`: the **Release** workflow checks that the versions agree, creates the tag and the GitHub release with the changelog section as notes, and attaches `proxmox_panel.zip`
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it checks that the versions agree, creates the tag and the GitHub release with the changelog section as notes, and attaches `proxmox_panel.zip`
 
 ## Translations
 
