@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.1 - 2026-12-24
 
 ### Fixes
 - The cards leave out what a user may not read. Nothing changes for the usual users and administrators.
