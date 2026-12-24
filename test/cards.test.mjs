@@ -116,6 +116,17 @@ test("the pills sit after the whole title or under the subtitle, decided by meas
   assert.doesNotThrow(() => el._fitPill());
 });
 
+test("a refresh keeps the same <ha-card>, so the page keeps its scroll position", async () => {
+  const card = await make(cards.ProxmoxCard, {});
+  const kept = { innerHTML: "" };
+  const written = card.shadowRoot.innerHTML;
+  card.shadowRoot.querySelector = (selector) => (selector === "ha-card" ? kept : null);
+  card._message = { tone: "good", text: "Drawn in place" };
+  card._update();
+  assert.match(kept.innerHTML, /Drawn in place/);
+  assert.equal(card.shadowRoot.innerHTML, written, "the card element is not created again");
+});
+
 test("no rewrite under a press: drawn by the click, or once released", async () => {
   const card = await make(cards.ProxmoxCard, {});
   card._update(true);
