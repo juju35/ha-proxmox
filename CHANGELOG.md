@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2 - 2026-12-24
+
+### Fixes
+- The dashboard no longer scrolls back to the top when a card refreshes (#75).
+
 ## 1.15.1 - 2026-12-24
 
 ### Fixes

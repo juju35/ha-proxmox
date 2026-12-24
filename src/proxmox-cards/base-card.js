@@ -240,7 +240,11 @@ export class ProxmoxBaseCard extends HTMLElement {
     const html = this._card();
     if (!force && html === this._last) return;
     this._last = html;
-    this.shadowRoot.innerHTML = `<style>${this.constructor.STYLE}</style><ha-card>${html}</ha-card>`;
+    // The same <ha-card> from one draw to the next: a new one stays empty until its own first render, a moment later,
+    // and _fitPill's measures in between would lay the page out without the card, which moves its scroll position.
+    const card = this.shadowRoot.querySelector("ha-card");
+    if (card) card.innerHTML = html;
+    else this.shadowRoot.innerHTML = `<style>${this.constructor.STYLE}</style><ha-card>${html}</ha-card>`;
     this._fitPill();
   }
 
