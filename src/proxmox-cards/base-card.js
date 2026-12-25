@@ -57,8 +57,8 @@ export class ProxmoxBaseCard extends HTMLElement {
     .open-panel.plain { position:absolute; z-index:2; top:12px; right:12px; box-shadow:inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
     .open-panel.plain:has(+ .zoom) { right:40px; }
     .zoom.plain .i { width:16px; height:16px; }
-    :is(.zoom, .open-panel).plain ~ .head, :is(.zoom, .open-panel).plain ~ * .head:first-child { padding-right:26px; }
-    .open-panel.plain + .zoom ~ .head, .open-panel.plain + .zoom ~ * .head:first-child { padding-right:54px; }
+    :is(.zoom, .open-panel).plain ~ :is(.head, .note), :is(.zoom, .open-panel).plain ~ * .head:first-child { padding-right:26px; }
+    .open-panel.plain + .zoom ~ :is(.head, .note), .open-panel.plain + .zoom ~ * .head:first-child { padding-right:54px; }
     .note { font-size:13px; color:var(--secondary-text-color); }
     .note.bad { color:color-mix(in srgb, var(--tone-bad) 50%, var(--primary-text-color)); }
     .note.good { color:color-mix(in srgb, var(--tone-good) 50%, var(--primary-text-color)); }

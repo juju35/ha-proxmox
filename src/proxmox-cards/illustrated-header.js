@@ -34,5 +34,6 @@ export const BANNER_STYLE = `
   .banner.night :is(.zoom, .open-panel) { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
   .banner.night :is(.zoom, .open-panel):hover { background:rgba(255,255,255,.22); }
   .banner :is(.zoom, .open-panel) .i { width:16px; height:16px; }
-  @container (max-width: 300px) { .px-scene, .px-cable { display:none; } .htext { right:40px; } }
+  @container (max-width: 300px) { .px-scene, .px-cable { display:none; } .htext { right:40px; }
+    .banner:has(> .open-panel + .zoom) .htext { right:62px; } }
 `;
