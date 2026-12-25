@@ -108,6 +108,7 @@
   "c_running": "Pornite: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Container {id}",
+  "c_open_panel": "Deschide panoul",
   "c_zoom_in": "Afișează cardul complet",
   "c_zoom_out": "Înapoi la vizualizarea compactă",
   "e_node": "Nod",

@@ -108,6 +108,7 @@
   "c_running": "Delujoči: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Vsebnik {id}",
+  "c_open_panel": "Odpri ploščo",
   "c_zoom_in": "Pokaži celotno kartico",
   "c_zoom_out": "Nazaj na strnjen pogled",
   "e_node": "Vozlišče",

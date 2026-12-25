@@ -108,6 +108,7 @@
   "c_running": "Em execução: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Contentor {id}",
+  "c_open_panel": "Abrir o painel",
   "c_zoom_in": "Mostrar o cartão completo",
   "c_zoom_out": "Voltar à vista compacta",
   "e_node": "Nó",

@@ -108,6 +108,7 @@
   "c_running": "Fut: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Konténer {id}",
+  "c_open_panel": "Panel megnyitása",
   "c_zoom_in": "Teljes kártya megjelenítése",
   "c_zoom_out": "Vissza a kompakt nézethez",
   "e_node": "Csomópont",
