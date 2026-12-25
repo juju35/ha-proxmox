@@ -47,6 +47,12 @@ export class ProxmoxGuestCard extends ProxmoxBaseCard {
       .filter(Boolean);
   }
 
+  /** Containers when the card shows no virtual machine, else Virtual machines. */
+  _panelTab() {
+    const kinds = this._guests().map(({ item }) => item?.kind).filter(Boolean);
+    return kinds.length && !kinds.includes("vm") ? "containers" : "vms";
+  }
+
   _render() {
     const guests = this._guests();
     if (!guests.length) return `<div class="note">${esc(this._t("c_no_guest"))}</div>`;

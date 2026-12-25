@@ -147,6 +147,7 @@ export const PROXMOX_PANEL_EN = {
   c_running: "Running: {running}/{n}",
   c_vm: "VM {id}",
   c_container: "Container {id}",
+  c_open_panel: "Open the panel",
   c_zoom_in: "Show the full card",
   c_zoom_out: "Back to the compact view",
   e_node: "Node",

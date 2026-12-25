@@ -117,6 +117,8 @@ The sidebar entry carries a red count, like Home Assistant's notifications count
 
 Four Lovelace cards come with the integration: nothing to install separately. Every user sees them; their buttons (start, shut down, restart, snapshot…) are shown to **administrators only**, and the actions that stop or restart something ask for a confirmation at the top of the card, as in the panel. Each card has a visual editor; in YAML:
 
+The round button at the top right of the header opens the panel: on **Nodes**, or on **Virtual machines** or **Containers** for the machine cards (administrators, like the panel).
+
 ### Node card
 
 ```yaml

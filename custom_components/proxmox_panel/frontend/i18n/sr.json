@@ -108,6 +108,7 @@
   "c_running": "Покренуто: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Контејнер {id}",
+  "c_open_panel": "Отвори панел",
   "c_zoom_in": "Прикажи целу картицу",
   "c_zoom_out": "Назад на сажети приказ",
   "e_node": "Чвор",

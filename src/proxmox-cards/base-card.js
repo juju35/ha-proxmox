@@ -1,5 +1,5 @@
 // ── Base card ──
-import { PROXMOX_CARDS_VERSION } from "./constants.js";
+import { OPEN, PROXMOX_CARDS_VERSION } from "./constants.js";
 import { INVENTORY_TTL, gaugeCurve, gaugeLevel, inventory, loadInventory } from "./inventory.js";
 import { BANNER_STYLE } from "./illustrated-header.js";
 import { PROXMOX_PANEL_CUTTING, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxBytesOf, proxmoxFind, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelEsc as esc, proxmoxPanelIcon as icon, proxmoxRackSvg, proxmoxReleasePress, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
@@ -50,8 +50,15 @@ export class ProxmoxBaseCard extends HTMLElement {
     /* Without the illustration, the mini cards' zoom button in the card's top right corner, the headers clear of it. */
     ha-card { position:relative; }
     .zoom.plain { position:absolute; z-index:2; top:12px; right:12px; width:24px; height:24px; border:0; box-shadow:inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
+    .open-panel { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; color:var(--secondary-text-color); }
+    .open-panel:hover { background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
+    .open-panel:focus-visible { outline:2px solid var(--px-accent); outline-offset:1px; }
+    .open-panel .i { width:16px; height:16px; }
+    .open-panel.plain { position:absolute; z-index:2; top:12px; right:12px; box-shadow:inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
+    .open-panel.plain:has(+ .zoom) { right:40px; }
     .zoom.plain .i { width:16px; height:16px; }
-    .zoom.plain ~ .head, .zoom.plain ~ * .head:first-child { padding-right:26px; }
+    :is(.zoom, .open-panel).plain ~ :is(.head, .note), :is(.zoom, .open-panel).plain ~ * .head:first-child { padding-right:26px; }
+    .open-panel.plain + .zoom ~ :is(.head, .note), .open-panel.plain + .zoom ~ * .head:first-child { padding-right:54px; }
     .note { font-size:13px; color:var(--secondary-text-color); }
     .note.bad { color:color-mix(in srgb, var(--tone-bad) 50%, var(--primary-text-color)); }
     .note.good { color:color-mix(in srgb, var(--tone-good) 50%, var(--primary-text-color)); }
@@ -305,7 +312,28 @@ export class ProxmoxBaseCard extends HTMLElement {
       if (inventory?.error) return `<div class="note">${esc(this._t("c_no_integration"))}</div>`;
       return `<div class="note">${esc(this._t("loading"))}</div>`;
     }
-    return this._render(inv);
+    // The button to the panel goes in the first banner drawn (see _banner), else, without the illustration, in the
+    // card's top right corner.
+    this._openPending = this._openPanel();
+    const html = this._render(inv);
+    const plain = this._openPending ? this._openPanel("plain") : "";
+    this._openPending = "";
+    return `${plain}${html}`;
+  }
+
+  /** The panel's tab the button opens. */
+  _panelTab() {
+    return "nodes";
+  }
+
+  /**
+   * The round button that opens the panel. Nothing without the panel: Home Assistant leaves out of `hass.panels` the
+   * ones the user cannot open (this one is for administrators).
+   */
+  _openPanel(cls = "") {
+    if (!this._hass?.panels?.proxmox) return "";
+    const title = esc(this._t("c_open_panel"));
+    return `<a class="open-panel${cls ? ` ${cls}` : ""}" href="/proxmox/${this._panelTab()}" title="${title}" aria-label="${title}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${OPEN}"/></svg></a>`;
   }
 
   _notes() {
@@ -370,6 +398,10 @@ export class ProxmoxBaseCard extends HTMLElement {
     if (this._zoomPending) {
       aside += this._zoomButton();
       this._zoomPending = false;
+    }
+    if (this._openPending) {
+      aside = this._openPending + aside;
+      this._openPending = "";
     }
     const t = this._config.show_title === false ? "" : `<span class="n">${esc(title)}</span>`;
     const s = this._config.show_subtitle === false || !subtitle ? "" : `<span class="s">${esc(subtitle)}</span>`;

@@ -108,6 +108,7 @@
   "c_running": "Pokrenuto: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Kontejner {id}",
+  "c_open_panel": "Otvori panel",
   "c_zoom_in": "Prikaži celu karticu",
   "c_zoom_out": "Nazad na sažeti prikaz",
   "e_node": "Čvor",

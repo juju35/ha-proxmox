@@ -108,6 +108,7 @@
   "c_running": "Körs: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Container {id}",
+  "c_open_panel": "Öppna panelen",
   "c_zoom_in": "Visa hela kortet",
   "c_zoom_out": "Tillbaka till kompakt vy",
   "e_node": "Nod",

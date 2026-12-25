@@ -108,6 +108,7 @@
   "c_running": "Uruchomione: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Kontener {id}",
+  "c_open_panel": "Otwórz panel",
   "c_zoom_in": "Pokaż pełną kartę",
   "c_zoom_out": "Wróć do widoku kompaktowego",
   "e_node": "Węzeł",

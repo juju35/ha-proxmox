@@ -108,6 +108,7 @@
   "c_running": "Spustené: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Kontajner {id}",
+  "c_open_panel": "Otvoriť panel",
   "c_zoom_in": "Zobraziť celú kartu",
   "c_zoom_out": "Späť na kompaktné zobrazenie",
   "e_node": "Uzol",

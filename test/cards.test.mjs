@@ -479,3 +479,19 @@ test("charter: no filled button — an outline on a see-through face for the mai
   assert.match(rule(".act.bad"), /border-color:color-mix\(in srgb, var\(--tone-bad\) 60%, transparent\)/);
   assert.match(rule(".act:hover:not([disabled])"), /8%, transparent\)/);
 });
+
+test("the header's button opens the panel on the card's tab, only with the panel (administrators)", async () => {
+  const withPanel = { ...hass(), panels: { proxmox: {} } };
+  const href = (html) => [...html.matchAll(/<a class="open-panel[^"]*" href="([^"]+)" title="Open the panel"/g)].map((m) => m[1]);
+  assert.deepEqual(href((await make(cards.ProxmoxCard, {}, withPanel))._card()), ["/proxmox/nodes"]);
+  assert.deepEqual(href((await make(cards.ProxmoxCard, {}))._card()), []);
+  // Before the mini card's zoom button, on the banner as without the illustration.
+  assert.match((await make(cards.ProxmoxMiniCard, {}, withPanel))._card(), /class="open-panel"[^>]*>[\s\S]*?<\/a><button class="zoom"/);
+  assert.match((await make(cards.ProxmoxMiniCard, { illustration: false }, withPanel))._card(), /^<a class="open-panel plain"[^>]*>[\s\S]*?<\/a><button class="zoom plain"/);
+  // The machines' tab: Containers when the card shows no virtual machine.
+  const card = await make(cards.ProxmoxGuestCard, {}, withPanel);
+  card._guests = () => [{ item: { kind: "vm" } }, { item: { kind: "container" } }];
+  assert.equal(card._panelTab(), "vms");
+  card._guests = () => [{ item: { kind: "container" } }];
+  assert.equal(card._panelTab(), "containers");
+});

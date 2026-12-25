@@ -83,7 +83,7 @@ async function open(s) {
     async ({ s, states, inventory, history }) => {
       if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
-        states, language: "en", locale: { language: "en" }, user: { is_admin: true }, themes: { darkMode: s.theme === "dark" },
+        states, language: "en", locale: { language: "en" }, user: { is_admin: true }, panels: { proxmox: {} }, themes: { darkMode: s.theme === "dark" },
         connection: { subscribeMessage: () => Promise.resolve(() => {}) },
         callWS: async (msg) =>
           msg.type === "proxmox_panel/inventory"

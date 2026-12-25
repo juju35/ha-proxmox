@@ -108,6 +108,7 @@
   "c_running": "Darbojas: {running}/{n}",
   "c_vm": "VM {id}",
   "c_container": "Konteiners {id}",
+  "c_open_panel": "Atvērt paneli",
   "c_zoom_in": "Rādīt pilno karti",
   "c_zoom_out": "Atpakaļ uz kompakto skatu",
   "e_node": "Mezgls",
