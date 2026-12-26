@@ -1,4 +1,4 @@
-// The page does not go back to its top when the inventory is read again (skipped without Chromium): the panel is drawn
+// The page does not go back to its top when the inventory is read again (skipped without Chromium, but not in CI): the panel is drawn
 // with empty tabs, filled a moment later.
 // Without the browser's scroll anchoring, which hides the jump in Chromium.
 import assert from "node:assert/strict";
@@ -9,8 +9,13 @@ import { history, inventory, NOW, states } from "../scripts/mock-states.mjs";
 let chromium;
 try {
   ({ chromium } = await import("playwright"));
-} catch {}
-const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
+} catch (err) {
+  if (process.env.CI) throw err;
+}
+const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch((err) => {
+  if (process.env.CI) throw err;
+  return null;
+});
 test.after(() => browser?.close());
 
 const ORIGIN = "http://ha.test";
