@@ -84,7 +84,7 @@ try {
   ffmpeg = false;
 }
 
-test("with ffmpeg: two PNG encodings of one picture are the same, another picture is not", { skip: !ffmpeg && "no ffmpeg" }, () => {
+test("with ffmpeg: two PNG encodings of one picture are the same, another picture is not", { skip: !ffmpeg && !process.env.CI && "no ffmpeg" }, () => {
   withDir((dir) => {
     const make = (name, color, level) => {
       const out = join(dir, name);
