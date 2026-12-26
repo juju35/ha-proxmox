@@ -414,7 +414,7 @@ export class ProxmoxPanel extends HTMLElement {
   }
 
   /** The top bar folds on scroll into one bar with the tabs as icon pills (see proxmoxPanelFold). */
-  _attachFold() {
+  _attachFold(folded = false) {
     this._fold?.detach();
     this._fold = proxmoxPanelFold(this, {
       top: ".banner",
@@ -438,6 +438,7 @@ export class ProxmoxPanel extends HTMLElement {
       status: ".banner .pill.st",
       acts: ".banner .hbtns > *",
       accent: "#e57000",
+      folded,
       menu: () => ({ hass: this._hass, narrow: this._narrow, show: true }),
     });
   }
@@ -448,6 +449,8 @@ export class ProxmoxPanel extends HTMLElement {
     const tabs = this._tabs();
     if (this._route && tabs.includes(this._route)) this._tab = this._route;
     else if (!tabs.includes(this._tab)) this._tab = "nodes";
+    const folded = Boolean(this.hasAttribute?.("pf-folded"));
+    this._keepHeight();
     root.innerHTML = `
       <style>${ProxmoxPanel.STYLE}${PROXMOX_PHONE_CSS}</style>
       <header class="banner idle"><div class="px-ground"></div><div class="scene"></div>
@@ -480,7 +483,17 @@ export class ProxmoxPanel extends HTMLElement {
     this._renderHeader();
     this._bodies = {};
     this._renderTab(this._tab, true);
-    this._attachFold();
+    this._attachFold(folded);
+  }
+
+  /** The page keeps its height until the next frame: measured while its tabs are still empty, it would go back to its top. */
+  _keepHeight() {
+    if (!this.style || !globalThis.requestAnimationFrame) return;
+    this.style.minHeight = `${this.offsetHeight}px`;
+    cancelAnimationFrame(this._heightFrame);
+    this._heightFrame = requestAnimationFrame(() => {
+      this.style.minHeight = "";
+    });
   }
 
   // ── Top bar ──

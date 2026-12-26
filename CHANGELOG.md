@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.1 - 2026-12-26
+
+### Fixes
+- **Panel**: the page no longer goes back to its top when the machines are read again (**Refresh**, a change of the integration).
+
 ## 1.16.0 - 2026-12-25
 
 ### Features
