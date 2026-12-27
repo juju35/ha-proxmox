@@ -3,6 +3,7 @@ import { OPEN, PROXMOX_CARDS_VERSION } from "./constants.js";
 import { INVENTORY_TTL, gaugeCurve, gaugeLevel, inventory, loadInventory } from "./inventory.js";
 import { BANNER_STYLE } from "./illustrated-header.js";
 import { PROXMOX_PANEL_CUTTING, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxBytesOf, proxmoxFind, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelEsc as esc, proxmoxPanelIcon as icon, proxmoxRackSvg, proxmoxReleasePress, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
+import { rcMorph } from "./in-place-redraw.js";
 
 export let bannerUid = 0;
 
@@ -250,7 +251,7 @@ export class ProxmoxBaseCard extends HTMLElement {
     // The same <ha-card> from one draw to the next: a new one stays empty until its own first render, a moment later,
     // and _fitPill's measures in between would lay the page out without the card, which moves its scroll position.
     const card = this.shadowRoot.querySelector("ha-card");
-    if (card) card.innerHTML = html;
+    if (card) rcMorph(card, html);
     else this.shadowRoot.innerHTML = `<style>${this.constructor.STYLE}</style><ha-card>${html}</ha-card>`;
     this._fitPill();
   }

@@ -1,5 +1,6 @@
 // Entry point: the modules in their original order. scripts/build-frontend.mjs (scripts/bundle.mjs) concatenates them
 // in this order into the single module the integration serves.
+import "./in-place-redraw.js";
 import "./core.js";
 import "./card-picker.js";
 import "./constants.js";
