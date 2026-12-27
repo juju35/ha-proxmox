@@ -263,7 +263,18 @@ export class ProxmoxBaseCard extends HTMLElement {
    * room for the lines above its floor strip, the pills keep their dots only (.dot-only, back beside the title when
    * the dots fit there). Measured after render, so that it holds in every language.
    */
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  _measurePill() {
     const root = this.shadowRoot;
     if (!root?.querySelectorAll || typeof getComputedStyle !== "function") return;
     for (const t of root.querySelectorAll(".t")) {

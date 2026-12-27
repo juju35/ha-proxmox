@@ -110,7 +110,7 @@ test("the pills sit after the whole title or under the subtitle, decided by meas
   assert.match(style, /\.head \.t\.dot-only \.pill, \.head \.t\.more-dot \.more \.pill \{ font-size:0;/);
   // Both labels do not fit: the update keeps only its dot, the status pill its label; then every pill as a dot.
   assert.match(style, /\.t\.dot-only \.pill \.txt, \.t\.more-dot \.more \.pill \.txt \{ position:absolute;/);
-  assert.match(cards.ProxmoxCard.prototype._fitPill.toString(), /\["", "more-dot", "dot-only"\]/);
+  assert.match(cards.ProxmoxCard.prototype._measurePill.toString(), /\["", "more-dot", "dot-only"\]/);
   // A card that fits nothing never throws in a page without layout (no getComputedStyle): the measure just stops.
   const el = await make(cards.ProxmoxCard, {});
   assert.doesNotThrow(() => el._fitPill());
