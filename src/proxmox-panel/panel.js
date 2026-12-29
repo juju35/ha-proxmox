@@ -1,5 +1,6 @@
 // ── End of the folded top bar ──
 import { PROXMOX_PANEL_DOMAINS, PROXMOX_PANEL_SENSOR_TABS, PROXMOX_PANEL_TABS, PROXMOX_PANEL_VERSION, PROXMOX_PANEL_VE_DOMAINS } from "./core.js";
+import { proxmoxPatchHtml } from "./keep-drawn.js";
 import { proxmoxPanelFold } from "./fold.js";
 import { PROXMOX_PHONE_CSS, proxmoxPhoneWatch } from "./phone.js";
 import { PROXMOX_BANNER_STYLE, PROXMOX_COLORS, PROXMOX_PANEL_ACTIONS, PROXMOX_PANEL_CUTTING, PROXMOX_PANEL_FOR_STATUS, PROXMOX_PANEL_NODE_ACTIONS, PROXMOX_SHARED_STYLE, PROXMOX_VARS, proxmoxAgo, proxmoxBytesOf, proxmoxFind, proxmoxHealthBand, proxmoxHistory, proxmoxHoldUnderPress, proxmoxLang, proxmoxLoadStrings, proxmoxNum, proxmoxPanelBytes, proxmoxPanelDuration, proxmoxPanelEsc, proxmoxPanelIcon, proxmoxPct, proxmoxRackSvg, proxmoxReleasePress, proxmoxRing, proxmoxSceneOf, proxmoxExpected, proxmoxShown, proxmoxState, proxmoxStatus, proxmoxStatusPill, proxmoxT, proxmoxUplinkHtml, proxmoxUptime } from "../../custom_components/proxmox_panel/frontend/proxmox-common.js";
@@ -525,7 +526,8 @@ export class ProxmoxPanel extends HTMLElement {
     const esc = proxmoxPanelEsc;
     const h = this._headerState();
     this._phone?.();
-    banner.className = `banner ${h.state}${this._hass?.themes?.darkMode ? " night" : ""}`;
+    const look = `banner ${h.state}${this._hass?.themes?.darkMode ? " night" : ""}`;
+    if (banner.className !== look) banner.className = look;
     const parts = {
       scene: `${proxmoxUplinkHtml(h.state)}${proxmoxRackSvg(h.state, "panel", h.dim)}`,
       hinfo: `<span class="badge">${proxmoxPanelIcon("logo")}</span><div class="tt"><div class="trow"><span class="n">${esc(this._t("title"))}</span>${
@@ -547,6 +549,10 @@ export class ProxmoxPanel extends HTMLElement {
   _fitHeader() {
     const row = this.shadowRoot.querySelector?.(".trow");
     if (!row?.getClientRects?.().length) return;
+    // Measured again for another title, another width or once the fonts are there, not at every state change
+    const measured = [this._header?.hinfo, row.clientWidth, globalThis.document?.fonts?.status].join("|");
+    if (row.pxMeasured === measured) return;
+    row.pxMeasured = measured;
     row.classList.remove("dot-only");
     const name = row.querySelector(".n");
     if (row.scrollWidth > row.clientWidth + 0.5 || (name && proxmoxTextWidth(name) > name.getBoundingClientRect().width + 0.05)) row.classList.add("dot-only");
@@ -601,8 +607,10 @@ export class ProxmoxPanel extends HTMLElement {
     }
     const html = this._bodyHtml(tab);
     if (html !== this._bodies[tab]) {
+      // A reading that moved: the rest of the tab stays, with its focus (keep-drawn.js)
+      if (this._bodies[tab] && globalThis.document?.importNode) proxmoxPatchHtml(body, this._bodies[tab], html);
+      else body.innerHTML = html;
       this._bodies[tab] = html;
-      body.innerHTML = html;
       this._bind(body, tab);
     }
   }
@@ -1090,7 +1098,12 @@ export class ProxmoxPanel extends HTMLElement {
   }
 
   _bind(host, tab) {
-    for (const el of host.querySelectorAll("[data-action]")) el.addEventListener("click", (ev) => this._action(tab, el.dataset, ev));
+    for (const el of host.querySelectorAll("[data-action]")) {
+      // Kept from the drawing before: listened to already
+      if (el.pxBound) continue;
+      el.pxBound = true;
+      el.addEventListener("click", (ev) => this._action(tab, el.dataset, ev));
+    }
   }
 
   _find(id) {
