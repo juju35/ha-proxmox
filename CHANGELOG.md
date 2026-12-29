@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.4 - 2026-12-29
+
+### Performance
+- The panel opens faster the first time after an update, away from home above all: Home Assistant now sends the files of the integration compressed, 20 KB instead of 90 KB
+- A CPU or memory reading that moves writes only what shows it, no longer the whole tab: the focus of the keyboard is kept, and nothing is written when another entity of the house changes
+
 ## 1.16.3 - 2026-12-27
 
 ### Fixes

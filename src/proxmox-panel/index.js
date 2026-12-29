@@ -4,6 +4,7 @@ import "./core.js";
 import "./fold-css.js";
 import "./fold.js";
 import "./phone.js";
+import "./keep-drawn.js";
 import "./panel.js";
 // The assembled module's own exports (the other `export`s only join the modules)
 export { PROXMOX_PANEL_VERSION } from "./core.js";

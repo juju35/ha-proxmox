@@ -76,6 +76,10 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - The panel and the cards are ES modules in `src/proxmox-panel/` and `src/proxmox-cards/` (entry `src/<stem>/index.js`), assembled by `scripts/build-frontend.mjs` (`scripts/bundle.mjs`, `npm run build`) into `custom_components/proxmox_panel/frontend/<stem>.js`, the module the integration serves: modules concatenated in the order of the entry file, their imports of one another removed. The assembled files are **not committed** (gitignored); `npm test`, `npm run screenshots`, CI and the release build them.
 - Modules share one scope, so top-level names stay unique across modules; a new module must be listed in its `index.js`. `export` is kept only on the names `index.js` re-exports (the file's own exports); imports of the other frontend files (`proxmox-common.js`…) are written from `src/` and rewritten for the assembled file.
 - `proxmox-common.js`, `proxmox-badge.js`, `proxmox-icons.js` (under 40 KB) stay committed as they are.
+- The body of a tab is patched in place when its markup changes (`keep-drawn.js`), from the markup drawn before: a listener set on
+  one of its nodes must be set once (`_bind`, `pxBound`).
+- The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
+  installed release by hand means removing its `.gz` too.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
