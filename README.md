@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/custom_components/proxmox_panel/brand/icon.png" alt="Proxmox Panel" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-proxmox">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 Home Assistant integration that adds a **Proxmox** panel to the sidebar and **Proxmox cards** to your dashboards, on top of the built-in [Proxmox VE integration](https://www.home-assistant.io/integrations/proxmoxve/): your nodes, virtual machines, containers, storage and backups on one page, with the actions of the integration's buttons (start, shut down, restart, snapshot…) one click away.
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-proxmox/main/screenshots/panel-nodes.png" alt="Nodes tab" width="600"></p>
