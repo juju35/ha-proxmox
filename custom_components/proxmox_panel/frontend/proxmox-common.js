@@ -167,6 +167,7 @@ export const PROXMOX_PANEL_EN = {
   e_title: "Custom title",
   e_collapsed: "Sections folded",
   e_illustration: "Illustrated header",
+  e_animations: "Animations",
   e_illustration_theme: "Illustration theme",
   e_theme_auto: "Automatic (follows the theme)",
   e_theme_day: "Day",

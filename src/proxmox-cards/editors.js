@@ -5,11 +5,11 @@ import { PROXMOX_PANEL_LANGS, proxmoxLang, proxmoxLoadStrings, proxmoxT } from "
 
 export class ProxmoxEditorBase extends HTMLElement {
   static get toggles() {
-    return ["illustration", "show_title", "show_subtitle"];
+    return ["illustration", "animations", "show_title", "show_subtitle"];
   }
 
   static get defaults() {
-    return { illustration_theme: "auto" };
+    return { illustration_theme: "auto", animations: true };
   }
 
   setConfig(config) {
@@ -105,7 +105,7 @@ export class ProxmoxEditorBase extends HTMLElement {
 
 export class ProxmoxCardEditor extends ProxmoxEditorBase {
   static get toggles() {
-    return ["illustration", "show_vms", "show_containers", "show_storage", "show_stopped", "show_history", "show_actions", "show_title", "show_subtitle"];
+    return ["illustration", "animations", "show_vms", "show_containers", "show_storage", "show_stopped", "show_history", "show_actions", "show_title", "show_subtitle"];
   }
 
   static get defaults() {
@@ -151,7 +151,7 @@ export class ProxmoxMiniCardEditor extends ProxmoxCardEditor {
 
 export class ProxmoxGuestCardEditor extends ProxmoxEditorBase {
   static get toggles() {
-    return ["illustration", "show_network", "show_history", "show_actions", "show_title", "show_subtitle"];
+    return ["illustration", "animations", "show_network", "show_history", "show_actions", "show_title", "show_subtitle"];
   }
 
   _fields() {
@@ -199,6 +199,6 @@ export class ProxmoxGuestCardEditor extends ProxmoxEditorBase {
 
 export class ProxmoxGuestMiniCardEditor extends ProxmoxGuestCardEditor {
   static get toggles() {
-    return ["zoom", "illustration", "show_network", "show_history", "show_actions", "show_title", "show_subtitle"];
+    return ["zoom", "illustration", "animations", "show_network", "show_history", "show_actions", "show_title", "show_subtitle"];
   }
 }
